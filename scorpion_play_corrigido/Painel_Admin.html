@@ -178,7 +178,12 @@ button { font: inherit; color: inherit; }
   background: var(--grad); color: #fff;
   box-shadow: 0 0 24px -4px rgba(139, 92, 246, .9);
 }
-.logo-mark .icon { width: 18px; height: 18px; margin-left: 2px; }
+.logo-img {
+    height: 55px;
+    width: auto;
+    object-fit: contain;
+    display: block;
+}
 .logo-text { font-family: var(--font-display); font-weight: 700; font-size: 1.05rem; letter-spacing: -.02em; }
 .logo-text b { font-weight: 800; color: var(--v400); }
 
@@ -890,7 +895,7 @@ body.admin { font-size: .98rem; min-height: 100vh; }
   <!-- ============ ACESSO ============ -->
   <div class="gate" id="gate">
     <form class="gate-card glass" id="gateForm" novalidate>
-      <a class="logo" href="iptv-stream.html">
+      <a class="logo" href="Scorpion_Play.html">
     <img src="logo-scorpion-play.png" alt="Scorpion Play" class="logo-img">
 </a>
       <h1>Painel administrativo</h1>
@@ -915,7 +920,7 @@ body.admin { font-size: .98rem; min-height: 100vh; }
 
     <aside class="sidebar glass" id="sidebar" aria-label="Menu do painel">
       <a class="logo" href="#dashboard">
-        <span class="logo-mark" aria-hidden="true"><svg class="icon icon-fill"><use href="#i-play"/></svg></span>
+        <img src="logo-scorpion-play.png" alt="Scorpion Play" class="logo-img">
         <span class="logo-text">IPTV<b>Stream</b></span>
       </a>
       <span class="role-tag">Admin</span>
@@ -929,8 +934,8 @@ body.admin { font-size: .98rem; min-height: 100vh; }
       </nav>
 
       <div class="side-foot">
-        <a class="logo" href="iptv-stream.html">
-    <img src="logo-scorpion-play.png" alt="Scorpion Play" class="logo-img">
+        <a class="logo" href="Scorpion_Play.html">
+    
 </a>
         <button type="button" class="nav-item" id="logoutBtn"><svg class="icon"><use href="#i-out"/></svg>Sair</button>
       </div>
@@ -1246,7 +1251,7 @@ body.admin { font-size: .98rem; min-height: 100vh; }
   var ST = C.storage;
   var store = IPTV.store;
 
-  var DEFAULT_SITE = 'iptv-stream.html'; // página inicial do site, relativa ao painel
+  var DEFAULT_SITE = 'Scorpion_Play.html'; // página inicial do site, relativa ao painel
   var DAY = 864e5;
 
   var PLANS = {
@@ -1370,6 +1375,17 @@ body.admin { font-size: .98rem; min-height: 100vh; }
     db.settings = (res[3].data && res[3].data.data) || {};
     takeSnapshot();
   }
+  // colunas que mudaram entre a leitura do banco (snapshot) e agora
+  function diffRow(oldJson, row) {
+    var old = {};
+    try { old = oldJson ? JSON.parse(oldJson) : {}; } catch (e) { old = {}; }
+    var out = {};
+    Object.keys(row).forEach(function (key) {
+      if (key === 'id') return;
+      if (JSON.stringify(old[key]) !== JSON.stringify(row[key])) out[key] = row[key];
+    });
+    return out;
+  }
   // Envia ao banco só o que mudou desde a última leitura/gravação
   async function pushChanges() {
     var keys = ['affs', 'sales', 'users'], i, k, m, now, changed, gone, r;
@@ -1381,16 +1397,25 @@ body.admin { font-size: .98rem; min-height: 100vh; }
         if (snap[k][o.id] !== s) changed.push(row);
       });
       gone = Object.keys(snap[k]).filter(function (id) { return now[id] === undefined; });
-      if (k === 'users') {
+      if (k === 'users' || k === 'affs') {
+        // Só envia as colunas que o admin realmente mudou. Antes a linha inteira era regravada,
+        // e isso desfazia pagamentos/comissões automáticos que chegaram enquanto o painel estava aberto.
+        var fresh = [];
         for (var j = 0; j < changed.length; j++) {
-          var up = Object.assign({}, changed[j]); delete up.id;
-          r = await sb.from(m.table).update(up).eq('id', changed[j].id);
+          var row = changed[j];
+          if (k === 'affs' && snap.affs[row.id] === undefined) { fresh.push(row); continue; }
+          var up = diffRow(snap[k][row.id], row);
+          if (!Object.keys(up).length) continue;
+          r = await sb.from(m.table).update(up).eq('id', row.id);
           if (r.error) throw r.error;
         }
-        for (var g = 0; g < gone.length; g++) {
-          r = await sb.rpc('admin_delete_user', { p_id: gone[g] });
-          if (r.error) throw r.error;
-        }
+        if (fresh.length) { r = await sb.from(m.table).upsert(fresh, { onConflict: 'id' }); if (r.error) throw r.error; }
+        if (k === 'users') {
+          for (var g = 0; g < gone.length; g++) {
+            r = await sb.rpc('admin_delete_user', { p_id: gone[g] });
+            if (r.error) throw r.error;
+          }
+        } else if (gone.length) { r = await sb.from(m.table).delete().in('id', gone); if (r.error) throw r.error; }
       } else {
         if (changed.length) { r = await sb.from(m.table).upsert(changed, { onConflict: 'id' }); if (r.error) throw r.error; }
         if (gone.length) { r = await sb.from(m.table).delete().in('id', gone); if (r.error) throw r.error; }
@@ -1874,6 +1899,7 @@ body.admin { font-size: .98rem; min-height: 100vh; }
         '<td class="num" data-label="Vendas">' + (a.sales || 0) + '</td>' +
         '<td class="num" data-label="A pagar"><span class="balance' + (bal > 0 ? '' : ' zero') + '">' + money(bal) + '</span>' + (a.paid ? '<span class="cell-sub">Pago: ' + money(a.paid) + '</span>' : '') + '</td>' +
         '<td class="actions-cell" data-label="Ações"><div class="actions">' +
+        (wdPending(a) ? '<button type="button" class="btn btn-primary btn-xs" data-act="wd-ok" data-id="' + esc(a.id) + '" aria-label="Aprovar saque de ' + name + '">Aprovar saque ' + money(Number(wdPending(a).amount)) + '</button><button type="button" class="btn btn-outline btn-xs" data-act="wd-no" data-id="' + esc(a.id) + '" aria-label="Recusar saque de ' + name + '">Recusar</button>' : '') +
         '<button type="button" class="btn btn-primary btn-xs" data-act="pay" data-id="' + esc(a.id) + '"' + (bal > 0 ? '' : ' disabled') + ' aria-label="Marcar como pago: ' + name + '">Marcar como pago</button>' +
         '<button type="button" class="btn btn-outline btn-xs" data-act="edit-aff" data-id="' + esc(a.id) + '" aria-label="Editar ' + name + '">Editar</button>' +
         '<button type="button" class="btn btn-danger btn-xs" data-act="delete-aff" data-id="' + esc(a.id) + '" aria-label="Excluir ' + name + '">Excluir</button>' +
@@ -2104,7 +2130,7 @@ body.admin { font-size: .98rem; min-height: 100vh; }
       title: 'Marcar como pago?', ok: 'Sim, já paguei',
       text: 'Confirme que você enviou <b>' + money(a.balance) + '</b> por Pix para <b>' + esc(a.name) + '</b>' + (a.pix ? ' (chave: ' + esc(a.pix) + ')' : '') + '. O saldo volta a zero.',
       onOk: function () {
-        var amount = a.balance;
+        var amount = a.balance, hadWd = !!wdPending(a);
         mutate(function () {
           var t = findAff(id);
           if (!t) return;
@@ -2113,8 +2139,45 @@ body.admin { font-size: .98rem; min-height: 100vh; }
           t.payouts = (t.payouts || []).concat([{ date: new Date().toISOString(), amount: t.balance }]);
           t.balance = 0;
         });
+        if (hadWd) rpcThenRefresh('admin_close_withdrawals', { p_aff: id });
         toast('Pagamento de ' + money(amount) + ' registrado.');
       }
+    });
+  }
+
+  /* ---------- Saques pedidos pelo afiliado (feitos no servidor, com conferência de saldo) ---------- */
+  function wdPending(a) { return (a.withdrawals || []).filter(function (w) { return w.status === 'pendente'; })[0] || null; }
+  // roda uma função do banco depois de gravar o que estava na fila, e recarrega os dados
+  function rpcThenRefresh(name, args, okMsg) {
+    pending++;
+    queue = queue.then(function () { return sb.rpc(name, args); }).then(function (r) {
+      if (r.error) throw r.error;
+      return refresh();
+    }).then(function () {
+      renderAll(); if (okMsg) toast(okMsg);
+    }).catch(function (err) {
+      console.error(err);
+      toast('Não foi possível concluir: ' + ((err && err.message) || 'erro desconhecido'));
+      return refresh().then(renderAll).catch(function () {});
+    }).then(function () { pending--; });
+  }
+  function approveWithdrawal(id) {
+    var a = findAff(id), w = a && wdPending(a);
+    if (!w) return;
+    confirmDialog({
+      title: 'Aprovar saque?', ok: 'Sim, já paguei',
+      text: 'Confirme que você enviou <b>' + money(Number(w.amount)) + '</b> por Pix para <b>' + esc(a.name) + '</b> (chave: ' + esc(w.pix || a.pix || 'não informada') + '). O valor sai do saldo dele.' +
+        (a.phone ? ' Se a chave foi alterada há pouco, confirme com ele pelo WhatsApp antes de pagar.' : ''),
+      onOk: function () { rpcThenRefresh('admin_set_withdrawal', { p_aff: id, p_wd: String(w.id), p_status: 'aprovado' }, 'Saque de ' + money(Number(w.amount)) + ' aprovado.'); }
+    });
+  }
+  function refuseWithdrawal(id) {
+    var a = findAff(id), w = a && wdPending(a);
+    if (!w) return;
+    confirmDialog({
+      title: 'Recusar saque?', ok: 'Recusar', danger: true,
+      text: 'O pedido de <b>' + money(Number(w.amount)) + '</b> de <b>' + esc(a.name) + '</b> será recusado e o valor volta ao saldo disponível dele.',
+      onOk: function () { rpcThenRefresh('admin_set_withdrawal', { p_aff: id, p_wd: String(w.id), p_status: 'recusado' }, 'Saque recusado.'); }
     });
   }
 
@@ -2304,6 +2367,8 @@ body.admin { font-size: .98rem; min-height: 100vh; }
         case 'sent': toggleSent(id); break;
         case 'delete': deleteUser(id); break;
         case 'pay': payAffiliate(id); break;
+        case 'wd-ok': approveWithdrawal(id); break;
+        case 'wd-no': refuseWithdrawal(id); break;
         case 'edit-aff': openAffForm(id); break;
         case 'delete-aff': deleteAffiliate(id); break;
         case 'copy': copyText(btn.getAttribute('data-link')); break;

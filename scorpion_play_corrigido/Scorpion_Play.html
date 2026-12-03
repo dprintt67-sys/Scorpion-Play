@@ -1,0 +1,2044 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IPTV Stream | Canais, filmes e séries em 4K</title>
+  <meta name="description" content="Assista canais, filmes e séries em 4K e Full HD na TV, no celular e no computador. Escolha seu plano e ative em minutos.">
+  <meta name="theme-color" content="#0B0B0F">
+  <link rel="icon" type="image/png" href="assets/favicon-scorpion.png">
+  <link rel="apple-touch-icon" href="assets/favicon-scorpion.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Unbounded:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+/* =====================================================
+   IPTV Stream — Design System
+   Tema escuro: preto + roxo neon
+   Organização: tokens > base > componentes > seções > modal > responsivo
+   ===================================================== */
+
+/* ---------- 1. Tokens ---------- */
+:root {
+  --bg: #0b0b0f;
+  --bg-2: #101017;
+  --surface: #14141c;
+  --surface-2: #1a1a25;
+  --line: rgba(139, 92, 246, 0.2);
+  --line-strong: rgba(167, 139, 250, 0.5);
+
+  --text: #f4f2fb;
+  --muted: #a5a1ba;
+
+  --v300: #c4b5fd;
+  --v400: #a78bfa;
+  --v500: #8b5cf6;
+  --v600: #7c3aed;
+  --v700: #6d28d9;
+  --magenta: #c026d3;
+
+  --ok: #34d399;
+  --err: #fb7185;
+  --wa: #25d366;
+
+  --grad: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 50%, #a21caf 100%);
+  --glow: 0 0 0 1px rgba(167, 139, 250, 0.35), 0 10px 40px -8px rgba(124, 58, 237, 0.65);
+
+  --font-display: "Unbounded", "Trebuchet MS", system-ui, sans-serif;
+  --font-body: "Figtree", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  --radius: 20px;
+  --container: 1160px;
+  --header-h: 72px;
+
+  color-scheme: dark;
+}
+
+/* ---------- 2. Base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--header-h) + 16px);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+body.modal-open { overflow: hidden; }
+
+h1, h2, h3 {
+  font-family: var(--font-display);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  margin: 0;
+  text-wrap: balance;
+}
+p { margin: 0; }
+a { color: inherit; }
+ul, ol { margin: 0; padding: 0; list-style: none; }
+img, svg { max-width: 100%; }
+button { font: inherit; color: inherit; }
+
+:focus-visible {
+  outline: 2px solid var(--v300);
+  outline-offset: 3px;
+  border-radius: 8px;
+}
+
+.container { width: min(100% - 2rem, var(--container)); margin-inline: auto; }
+
+.skip {
+  position: absolute; left: 1rem; top: -4rem; z-index: 200;
+  background: var(--v600); color: #fff; padding: .6rem 1rem; border-radius: 10px;
+}
+.skip:focus { top: 1rem; }
+
+.icon {
+  width: 1.25em; height: 1.25em; flex: none;
+  fill: none; stroke: currentColor; stroke-width: 1.9;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+.icon-fill { fill: currentColor; stroke: none; }
+
+.grad {
+  background: linear-gradient(100deg, #c4b5fd, #8b5cf6, #d946ef, #c4b5fd);
+  background-size: 250% 100%;
+  -webkit-background-clip: text; background-clip: text;
+  color: transparent;
+  animation: shimmer 6s linear infinite;
+}
+
+/* ---------- 3. Botões ---------- */
+.btn {
+  --pad-y: .8rem; --pad-x: 1.4rem;
+  position: relative; overflow: hidden; isolation: isolate;
+  display: inline-flex; align-items: center; justify-content: center; gap: .55rem;
+  padding: var(--pad-y) var(--pad-x);
+  border: 1px solid transparent; border-radius: 14px;
+  font-weight: 600; font-size: 1rem; line-height: 1.2; text-decoration: none;
+  cursor: pointer; white-space: nowrap;
+  transition: transform .25s ease, box-shadow .3s ease, background .3s ease, border-color .3s ease, color .3s ease;
+}
+.btn:hover { transform: translateY(-2px); }
+.btn:active { transform: translateY(0); }
+.btn[disabled] { opacity: .65; cursor: progress; transform: none; }
+
+.btn-sm { --pad-y: .6rem; --pad-x: 1.1rem; font-size: .95rem; }
+.btn-lg { --pad-y: 1rem; --pad-x: 1.8rem; font-size: 1.05rem; }
+.btn-block { width: 100%; }
+
+.btn-primary {
+  background: var(--grad); color: #fff;
+  box-shadow: 0 8px 30px -8px rgba(124, 58, 237, .8), inset 0 1px 0 rgba(255, 255, 255, .25);
+}
+.btn-primary::after {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, .35) 50%, transparent 70%);
+  transform: translateX(-120%);
+}
+.btn-primary:hover { box-shadow: var(--glow), inset 0 1px 0 rgba(255, 255, 255, .3); }
+.btn-primary:hover::after { transform: translateX(120%); transition: transform .8s ease; }
+
+.btn-outline { background: rgba(139, 92, 246, .06); border-color: var(--line-strong); color: var(--text); }
+.btn-outline:hover { background: rgba(139, 92, 246, .16); border-color: var(--v400); box-shadow: 0 0 28px -6px rgba(139, 92, 246, .7); }
+
+.btn-ghost { background: transparent; color: var(--muted); padding-inline: 1rem; }
+.btn-ghost:hover { color: var(--text); background: rgba(255, 255, 255, .05); }
+
+.pulse { animation: pulse 2.6s ease-out infinite; }
+
+/* ---------- 4. Header ---------- */
+.site-header {
+  position: fixed; inset: 0 0 auto 0; z-index: 100; height: var(--header-h);
+  display: flex; align-items: center;
+  transition: background .3s ease, border-color .3s ease, backdrop-filter .3s ease;
+  border-bottom: 1px solid transparent;
+}
+.site-header.is-scrolled {
+  background: rgba(11, 11, 15, .78);
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+  border-bottom-color: var(--line);
+}
+.nav { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; }
+
+.logo { display: inline-flex; align-items: center; gap: .65rem; text-decoration: none; }
+.logo-mark {
+  display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px;
+  background: var(--grad); color: #fff;
+  box-shadow: 0 0 24px -4px rgba(139, 92, 246, .9);
+}
+.logo-mark .icon { width: 18px; height: 18px; margin-left: 2px; }
+.logo-img { display: block; height: 60px; width: auto; filter: drop-shadow(0 0 14px rgba(139, 92, 246, .55)); transition: transform .25s, filter .25s; }
+.logo:hover .logo-img { transform: scale(1.04); filter: drop-shadow(0 0 20px rgba(167, 139, 250, .8)); }
+.site-footer .logo-img { height: 60px; }
+@media (max-width: 560px) { .logo-img { height: 48px; } }
+/* Banner promocional */
+.banner-sec { padding: 0 0 clamp(2rem, 5vw, 3.5rem); }
+.banner-link { display: block; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line-strong); box-shadow: var(--glow); transition: transform .3s, box-shadow .3s; }
+.banner-link:hover { transform: translateY(-3px); box-shadow: 0 0 0 1px rgba(167, 139, 250, .6), 0 18px 60px -8px rgba(124, 58, 237, .85); }
+.banner-link img { display: block; width: 100%; height: auto; }
+.logo-text { font-family: var(--font-display); font-weight: 700; font-size: 1.05rem; letter-spacing: -.02em; }
+.logo-text b { font-weight: 800; color: var(--v400); }
+
+.nav-links { display: flex; align-items: center; gap: .4rem; }
+.nav-links a {
+  position: relative; padding: .5rem .9rem; border-radius: 10px;
+  text-decoration: none; font-weight: 500; color: var(--muted); transition: color .25s ease;
+}
+.nav-links a::after {
+  content: ""; position: absolute; left: .9rem; right: .9rem; bottom: .2rem; height: 2px;
+  background: var(--grad); border-radius: 2px; transform: scaleX(0); transform-origin: left; transition: transform .3s ease;
+}
+.nav-links a:hover { color: var(--text); }
+.nav-links a:hover::after { transform: scaleX(1); }
+.nav-mobile-login { display: none; }
+
+.nav-actions { display: flex; align-items: center; gap: .5rem; }
+.auth-guest, .auth-user { display: flex; align-items: center; gap: .35rem; }
+
+.user-chip {
+  display: inline-flex; align-items: center; gap: .55rem; max-width: 190px;
+  padding: .3rem .8rem .3rem .3rem; border: 1px solid var(--line); border-radius: 999px;
+  background: var(--surface); font-weight: 600; font-size: .95rem;
+}
+.user-chip #userName { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.avatar {
+  display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%;
+  background: var(--grad); font-size: .85rem; font-weight: 700; flex: none;
+}
+
+.menu-toggle {
+  display: none; width: 44px; height: 44px; place-items: center;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 12px; cursor: pointer;
+}
+.menu-toggle .icon-x { display: none; }
+.menu-toggle[aria-expanded="true"] .icon-menu { display: none; }
+.menu-toggle[aria-expanded="true"] .icon-x { display: block; }
+
+/* ---------- 5. Hero ---------- */
+.hero {
+  position: relative; overflow: clip;
+  padding-top: calc(var(--header-h) + clamp(2.5rem, 6vw, 5rem));
+  padding-bottom: clamp(3rem, 7vw, 6rem);
+}
+.hero-bg { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+
+.blob { position: absolute; border-radius: 50%; filter: blur(90px); opacity: .55; will-change: transform; }
+.b1 { width: 520px; height: 520px; top: -160px; left: -140px; background: #7c3aed; animation: drift1 18s ease-in-out infinite alternate; }
+.b2 { width: 460px; height: 460px; top: 10%; right: -160px; background: #a21caf; opacity: .38; animation: drift2 22s ease-in-out infinite alternate; }
+.b3 { width: 380px; height: 380px; bottom: -160px; left: 35%; background: #5b21b6; opacity: .5; animation: drift3 20s ease-in-out infinite alternate; }
+
+.grid {
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(167, 139, 250, .08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(167, 139, 250, .08) 1px, transparent 1px);
+  background-size: 56px 56px;
+  -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 35%, #000 20%, transparent 75%);
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 35%, #000 20%, transparent 75%);
+}
+.spot {
+  position: absolute; inset: 0;
+  background: radial-gradient(520px circle at var(--mx, 70%) var(--my, 30%), rgba(139, 92, 246, .22), transparent 60%);
+}
+
+.hero-inner { position: relative; z-index: 1; display: grid; gap: 3rem; align-items: center; }
+.hero-copy { min-width: 0; }
+
+.eyebrow {
+  display: inline-flex; align-items: center; gap: .6rem;
+  padding: .4rem .9rem; border: 1px solid var(--line); border-radius: 999px;
+  background: rgba(139, 92, 246, .08);
+  font-size: .85rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--v300);
+}
+.eyebrow .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--v400); box-shadow: 0 0 12px var(--v500); animation: blink 2s ease-in-out infinite; }
+
+.hero h1 { margin-top: 1.4rem; font-size: clamp(2.2rem, 5.6vw, 4rem); line-height: 1.08; font-weight: 800; }
+.lead { margin-top: 1.4rem; max-width: 36rem; font-size: clamp(1.05rem, 1.6vw, 1.2rem); color: var(--muted); }
+
+.cta-row { display: flex; flex-wrap: wrap; gap: .9rem; margin-top: 2rem; }
+.trust { display: flex; flex-wrap: wrap; gap: .6rem 1.4rem; margin-top: 2rem; color: var(--muted); font-size: .95rem; }
+.trust li { display: inline-flex; align-items: center; gap: .45rem; }
+.trust .icon { color: var(--v400); width: 1.1em; height: 1.1em; }
+
+/* Mock do player */
+.hero-visual { position: relative; min-width: 0; padding: 1rem 0 2rem; }
+.screen {
+  position: relative; padding: .8rem; border-radius: 26px;
+  background: linear-gradient(160deg, rgba(167, 139, 250, .35), rgba(139, 92, 246, .06) 40%, rgba(255, 255, 255, .04));
+  border: 1px solid var(--line-strong);
+  box-shadow: 0 40px 90px -30px rgba(124, 58, 237, .8), 0 0 0 6px rgba(139, 92, 246, .06);
+  animation: bob 7s ease-in-out infinite;
+}
+.screen-art {
+  position: relative; aspect-ratio: 16 / 10; overflow: hidden; border-radius: 18px;
+  background:
+    radial-gradient(60% 80% at 25% 20%, rgba(167, 139, 250, .6), transparent 60%),
+    radial-gradient(55% 70% at 85% 85%, rgba(192, 38, 211, .5), transparent 60%),
+    linear-gradient(160deg, #1b1233, #0b0b14);
+  display: grid; place-items: center;
+}
+.screen-art::after {
+  content: ""; position: absolute; inset: 0;
+  background: repeating-linear-gradient(0deg, rgba(255, 255, 255, .04) 0 1px, transparent 1px 4px);
+  animation: scan 9s linear infinite;
+}.screen-img {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover;
+}
+.big-play {
+  position: relative; z-index: 1; display: grid; place-items: center; width: 76px; height: 76px; border-radius: 50%;
+  background: rgba(255, 255, 255, .12); border: 1px solid rgba(255, 255, 255, .35);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  box-shadow: 0 0 50px rgba(139, 92, 246, .8);
+  animation: pulse 2.6s ease-out infinite;
+}
+.big-play .icon { width: 30px; height: 30px; margin-left: 4px; }
+
+.screen-top {
+  position: absolute; z-index: 2; top: 1.7rem; left: 1.7rem; right: 1.7rem;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.live { display: inline-flex; align-items: center; gap: .45rem; font-size: .72rem; font-weight: 700; letter-spacing: .1em; padding: .3rem .6rem; border-radius: 8px; background: rgba(0, 0, 0, .5); }
+.live i { width: 7px; height: 7px; border-radius: 50%; background: #ef4444; box-shadow: 0 0 10px #ef4444; animation: blink 1.4s ease-in-out infinite; }
+.badge { font-size: .72rem; font-weight: 800; letter-spacing: .08em; padding: .3rem .6rem; border-radius: 8px; background: var(--grad); }
+
+.screen-bar { display: flex; align-items: center; gap: .8rem; padding: .9rem .5rem .3rem; font-size: .8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.track { flex: 1; height: 5px; border-radius: 5px; background: rgba(255, 255, 255, .1); overflow: hidden; }
+.track i { display: block; height: 100%; width: 42%; border-radius: 5px; background: var(--grad); box-shadow: 0 0 12px var(--v500); animation: progress 12s ease-in-out infinite alternate; }
+
+.chips { display: flex; flex-wrap: wrap; gap: .5rem; padding: .5rem .3rem .2rem; }
+.chips span { padding: .25rem .75rem; border-radius: 999px; font-size: .78rem; font-weight: 600; color: var(--v300); background: rgba(139, 92, 246, .12); border: 1px solid var(--line); }
+
+.float {
+  position: absolute; display: grid; gap: .1rem; padding: .75rem 1rem; border-radius: 16px;
+  background: rgba(20, 20, 28, .85); border: 1px solid var(--line-strong);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  box-shadow: 0 20px 40px -16px rgba(0, 0, 0, .8), 0 0 30px -8px rgba(139, 92, 246, .6);
+}
+.float strong { font-size: .95rem; }
+.float small { color: var(--muted); font-size: .8rem; }
+.f1 { left: -1rem; bottom: 4rem; animation: bob 6s ease-in-out -2s infinite; }
+.f2 { right: -.5rem; top: 0; animation: bob 8s ease-in-out -4s infinite; }
+
+/* ---------- 6. Seções ---------- */
+.section { position: relative; padding-block: clamp(3.5rem, 8vw, 6.5rem); }
+.section-head { max-width: 40rem; margin-bottom: 3rem; }
+.section-head.center { margin-inline: auto; text-align: center; }
+.section-head h2 { margin-top: 1.1rem; font-size: clamp(1.7rem, 3.8vw, 2.6rem); font-weight: 700; }
+.section-head .sub { margin-top: 1rem; color: var(--muted); }
+
+.f-icon {
+  display: grid; place-items: center; width: 52px; height: 52px; border-radius: 16px;
+  color: var(--v300); background: rgba(139, 92, 246, .14); border: 1px solid var(--line);
+  transition: transform .3s ease, box-shadow .3s ease, background .3s ease;
+}
+.f-icon .icon { width: 24px; height: 24px; }
+
+/* Cartões com brilho que segue o cursor */
+.glow {
+  position: relative; isolation: isolate;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  transition: transform .35s ease, box-shadow .35s ease, border-color .35s ease, opacity .8s ease;
+}
+.glow::before {
+  content: ""; position: absolute; inset: -1px; z-index: -1; border-radius: inherit; opacity: 0;
+  background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 0%), rgba(139, 92, 246, .22), transparent 65%);
+  transition: opacity .35s ease;
+}
+.glow:hover { transform: translateY(-6px); border-color: var(--line-strong); box-shadow: 0 24px 60px -24px rgba(124, 58, 237, .75), 0 0 0 1px rgba(167, 139, 250, .25); }
+.glow:hover::before { opacity: 1; }
+.glow:hover .f-icon { transform: scale(1.08) rotate(-4deg); background: rgba(139, 92, 246, .26); box-shadow: 0 0 28px -4px rgba(139, 92, 246, .8); }
+
+/* Diferenciais */
+.features { padding-top: 1rem; }
+.feature-grid { display: grid; gap: 1.1rem; grid-template-columns: repeat(auto-fit, minmax(235px, 1fr)); }
+.feature { padding: 1.7rem; display: grid; gap: .9rem; align-content: start; }
+.feature h3 { font-size: 1.05rem; font-weight: 600; letter-spacing: -.01em; }
+.feature p { color: var(--muted); font-size: .98rem; }
+
+/* Planos */
+.plans::before {
+  content: ""; position: absolute; inset: 10% 0 auto; height: 70%; z-index: -1;
+  background: radial-gradient(ellipse 50% 60% at 50% 40%, rgba(124, 58, 237, .16), transparent 70%);
+}
+.plan-grid { display: grid; gap: 1.4rem; align-items: stretch; }
+.plan {
+  position: relative; display: flex; flex-direction: column; gap: 1.1rem; padding: 2.2rem 1.8rem 1.8rem;
+}
+.plan h3 { font-size: 1.3rem; font-weight: 700; }
+.plan h3 small { font-family: var(--font-body); font-size: .85rem; font-weight: 500; letter-spacing: 0; color: var(--muted); margin-left: .4rem; }
+.plan-desc { margin-top: .35rem; color: var(--muted); font-size: .95rem; }
+
+.price { display: flex; align-items: baseline; flex-wrap: wrap; gap: .3rem; font-variant-numeric: tabular-nums; }
+.price .cur { font-size: 1.1rem; font-weight: 600; color: var(--v300); }
+.price .amount { font-family: var(--font-display); font-size: clamp(2.1rem, 4vw, 2.7rem); font-weight: 800; letter-spacing: -.03em; }
+.price .per { color: var(--muted); font-size: .95rem; }
+.price-note { margin-top: -.6rem; color: var(--muted); font-size: .9rem; }
+
+.benefits { display: grid; gap: .7rem; padding-top: 1.2rem; border-top: 1px solid var(--line); margin-bottom: .6rem; }
+.benefits li { display: flex; gap: .65rem; align-items: flex-start; font-size: .98rem; }
+.benefits .icon { margin-top: .2em; width: 1.1em; height: 1.1em; color: var(--v400); }
+.plan .btn { margin-top: auto; }
+
+.plan-pill {
+  position: absolute; top: 1.1rem; right: 1.1rem; padding: .25rem .7rem; border-radius: 999px;
+  font-size: .75rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+  color: var(--v300); background: rgba(139, 92, 246, .14); border: 1px solid var(--line-strong);
+}
+
+/* Plano em destaque: borda roxa brilhante animada */
+@property --angle { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.plan.featured {
+  border: 2px solid transparent; border-radius: var(--radius);
+  background:
+    linear-gradient(var(--surface), var(--surface)) padding-box,
+    conic-gradient(from var(--angle), #8b5cf6, #d946ef, #7c3aed, #c4b5fd, #8b5cf6) border-box;
+  animation: spin 6s linear infinite;
+  box-shadow: 0 0 70px -14px rgba(139, 92, 246, .7), 0 30px 80px -30px rgba(124, 58, 237, .8);
+  transition: transform .35s ease, box-shadow .35s ease, opacity .8s ease;
+}
+.plan.featured:hover { transform: translateY(-6px); box-shadow: 0 0 90px -10px rgba(167, 139, 250, .85), 0 30px 80px -30px rgba(124, 58, 237, .9); }
+.plan-tag {
+  position: absolute; top: -15px; left: 50%; transform: translateX(-50%); white-space: nowrap;
+  padding: .4rem 1rem; border-radius: 999px; background: var(--grad);
+  font-size: .78rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase;
+  box-shadow: 0 8px 24px -6px rgba(139, 92, 246, .9);
+}
+
+/* Como funciona */
+.steps { display: grid; gap: 1.2rem; counter-reset: step; }
+.step { padding: 1.9rem; display: grid; gap: .8rem; align-content: start; }
+.step-n {
+  display: grid; place-items: center; width: 46px; height: 46px; border-radius: 14px;
+  font-family: var(--font-display); font-weight: 800; font-size: 1.1rem;
+  background: var(--grad); box-shadow: 0 0 28px -6px rgba(139, 92, 246, .9);
+}
+.step h3 { font-size: 1.1rem; font-weight: 600; letter-spacing: -.01em; }
+.step p { color: var(--muted); }
+
+/* Dúvidas e suporte */
+.support-grid { display: grid; gap: 3rem; align-items: start; }
+.faq { display: grid; gap: .8rem; }
+.faq details { border: 1px solid var(--line); border-radius: 16px; background: var(--surface); transition: border-color .3s ease, background .3s ease; }
+.faq details[open] { border-color: var(--line-strong); background: var(--surface-2); }
+.faq summary {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: 1.1rem 1.3rem; cursor: pointer; font-weight: 600; list-style: none;
+}
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after {
+  content: "+"; flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
+  font-size: 1.2rem; line-height: 1; color: var(--v300); background: rgba(139, 92, 246, .14);
+  transition: transform .3s ease, background .3s ease;
+}
+.faq details[open] summary::after { transform: rotate(135deg); background: rgba(139, 92, 246, .3); }
+.faq details p { padding: 0 1.3rem 1.2rem; color: var(--muted); animation: fadeDown .35s ease; }
+
+.help-cards { display: grid; gap: 1.2rem; }
+.help-card { padding: 1.9rem; display: grid; gap: .9rem; align-content: start; }
+.help-card h3 { font-size: 1.15rem; font-weight: 600; letter-spacing: -.01em; }
+.help-card p { color: var(--muted); margin-bottom: .4rem; }
+
+/* CTA final */
+.cta-box {
+  position: relative; overflow: hidden; text-align: center; padding: clamp(2.5rem, 6vw, 4.5rem) 1.5rem;
+  border-radius: 28px; border: 1px solid var(--line-strong);
+  background:
+    radial-gradient(60% 100% at 50% 0%, rgba(139, 92, 246, .35), transparent 70%),
+    linear-gradient(160deg, #17102b, #0e0e16);
+  box-shadow: 0 40px 100px -40px rgba(124, 58, 237, .8);
+}
+.cta-box h2 { font-size: clamp(1.7rem, 4vw, 2.7rem); font-weight: 800; }
+.cta-box p { margin: 1rem auto 0; max-width: 32rem; color: var(--muted); }
+.cta-box .cta-row { justify-content: center; }
+
+/* Footer */
+.site-footer { border-top: 1px solid var(--line); padding-block: 2.5rem; background: var(--bg-2); }
+.foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.5rem; }
+.foot-links { display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; }
+.foot-links a { color: var(--muted); text-decoration: none; transition: color .25s ease; }
+.foot-links a:hover { color: var(--v300); }
+.copy { width: 100%; color: var(--muted); font-size: .88rem; }
+
+/* WhatsApp flutuante */
+.wa-float {
+  position: fixed; z-index: 90;
+  right: max(1rem, env(safe-area-inset-right, 0px)); bottom: max(1rem, env(safe-area-inset-bottom, 0px));
+  display: inline-flex; align-items: center; gap: .6rem; padding: .85rem 1.15rem .85rem .95rem;
+  border-radius: 999px; background: var(--wa); color: #06260f; font-weight: 700; text-decoration: none;
+  box-shadow: 0 10px 30px -6px rgba(37, 211, 102, .6);
+  animation: pulseGreen 2.8s ease-out infinite;
+  transition: transform .25s ease;
+}
+.wa-float:hover { transform: translateY(-3px) scale(1.04); }
+.wa-float .icon { width: 26px; height: 26px; }
+
+/* ---------- 7. Modal de autenticação ---------- */
+.modal { position: fixed; inset: 0; z-index: 150; display: grid; place-items: center; padding: 1rem; }
+.modal-backdrop { position: absolute; inset: 0; background: rgba(5, 5, 9, .78); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); animation: fadeIn .3s ease; }
+.modal-card {
+  position: relative; width: min(100%, 440px); max-height: calc(100dvh - 2rem); overflow-y: auto;
+  padding: 2rem 1.6rem 1.6rem; border-radius: 26px;
+  background: linear-gradient(180deg, #17172200, #171722), var(--surface);
+  border: 1px solid var(--line-strong);
+  box-shadow: 0 40px 120px -20px rgba(124, 58, 237, .6);
+  animation: pop .4s cubic-bezier(.2, .9, .25, 1);
+}
+.modal-close {
+  position: absolute; top: .9rem; right: .9rem; width: 38px; height: 38px; display: grid; place-items: center;
+  border: 0; border-radius: 12px; background: rgba(255, 255, 255, .05); cursor: pointer; transition: background .25s ease;
+}
+.modal-close:hover { background: rgba(255, 255, 255, .12); }
+
+.auth-head { padding-right: 2.5rem; margin-bottom: 1.3rem; }
+.auth-head h2 { font-size: 1.5rem; font-weight: 700; }
+.auth-head p { margin-top: .4rem; color: var(--muted); font-size: .95rem; }
+
+.auth-tabs { position: relative; display: grid; grid-template-columns: 1fr 1fr; padding: 4px; margin-bottom: 1.3rem; border-radius: 14px; background: var(--bg); border: 1px solid var(--line); }
+.auth-tabs button { position: relative; z-index: 1; padding: .6rem; border: 0; background: none; border-radius: 10px; font-weight: 600; font-size: .95rem; color: var(--muted); cursor: pointer; transition: color .3s ease; }
+.auth-tabs button[aria-selected="true"] { color: #fff; }
+.tab-ink { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); border-radius: 10px; background: var(--grad); box-shadow: 0 6px 20px -6px rgba(139, 92, 246, .9); transition: transform .4s cubic-bezier(.3, .9, .3, 1); }
+.auth-tabs[data-mode="login"] .tab-ink { transform: translateX(100%); }
+
+.plan-note { margin-bottom: 1rem; padding: .6rem .9rem; border-radius: 12px; font-size: .92rem; color: var(--v300); background: rgba(139, 92, 246, .12); border: 1px solid var(--line); }
+.plan-note b { color: var(--text); }
+
+.auth-form { display: grid; gap: 1rem; animation: slideIn .4s ease; }
+.field { display: grid; gap: .4rem; }
+.field label { font-size: .88rem; font-weight: 600; color: var(--v300); }
+.field input {
+  width: 100%; padding: .8rem 1rem; border-radius: 12px; border: 1px solid var(--line);
+  background: var(--bg); color: var(--text); font: inherit; font-size: 1rem;
+  transition: border-color .25s ease, box-shadow .25s ease;
+}
+.field input::placeholder { color: #6c6881; }
+.field input:hover { border-color: var(--line-strong); }
+.field input:focus { outline: none; border-color: var(--v400); box-shadow: 0 0 0 4px rgba(139, 92, 246, .22); }
+.field input[aria-invalid="true"] { border-color: var(--err); box-shadow: 0 0 0 4px rgba(251, 113, 133, .12); }
+.error { min-height: 0; font-size: .82rem; color: var(--err); }
+.error:empty { display: none; }
+
+.pass-wrap { position: relative; }
+.pass-wrap input { padding-right: 5.4rem; }
+.pass-toggle { position: absolute; top: 50%; right: .5rem; transform: translateY(-50%); padding: .35rem .7rem; border: 0; border-radius: 8px; background: rgba(139, 92, 246, .14); color: var(--v300); font-size: .8rem; font-weight: 600; cursor: pointer; }
+.pass-toggle:hover { background: rgba(139, 92, 246, .28); }
+
+.form-error { padding: .7rem .9rem; border-radius: 12px; font-size: .9rem; color: var(--err); background: rgba(251, 113, 133, .1); border: 1px solid rgba(251, 113, 133, .3); }
+.form-error:empty { display: none; }
+
+.switch { text-align: center; font-size: .92rem; color: var(--muted); }
+.switch a { color: var(--v300); text-decoration: underline; text-underline-offset: 3px; }
+.link { padding: 0; border: 0; background: none; color: var(--v300); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.link:hover { color: #fff; }
+
+.auth-success { display: grid; gap: .9rem; justify-items: center; text-align: center; padding: 1rem 0 .3rem; animation: slideIn .4s ease; }
+.auth-success h3 { font-size: 1.35rem; }
+.auth-success p { color: var(--muted); margin-bottom: .5rem; }
+.ok-ring { display: grid; place-items: center; width: 68px; height: 68px; border-radius: 50%; color: var(--ok); background: rgba(52, 211, 153, .12); border: 1px solid rgba(52, 211, 153, .45); box-shadow: 0 0 40px -6px rgba(52, 211, 153, .6); }
+.ok-ring .icon { width: 30px; height: 30px; stroke-width: 2.4; }
+.auth-head[hidden], .auth-tabs[hidden] { display: none !important; }
+
+/* Toast */
+.toast {
+  position: fixed; z-index: 300; left: 50%; bottom: max(1.4rem, env(safe-area-inset-bottom, 0px));
+  transform: translate(-50%, 24px); opacity: 0; pointer-events: none;
+  max-width: calc(100% - 2rem); padding: .8rem 1.2rem; border-radius: 14px;
+  background: var(--surface-2); border: 1px solid var(--line-strong); font-weight: 600; font-size: .95rem;
+  box-shadow: 0 20px 50px -10px rgba(0, 0, 0, .8), 0 0 30px -8px rgba(139, 92, 246, .6);
+  transition: opacity .3s ease, transform .3s ease;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---------- 8. Revelar ao rolar ---------- */
+.js .reveal { opacity: 0; transform: translateY(26px); transition: opacity .8s ease, transform .8s cubic-bezier(.2, .8, .2, 1); transition-delay: var(--d, 0ms); }
+.js .reveal.in { opacity: 1; transform: none; }
+.js .glow.reveal.in { transition: transform .35s ease, box-shadow .35s ease, border-color .35s ease, opacity .8s ease; transition-delay: 0ms; }
+.js .plan.featured.reveal.in { transition: transform .35s ease, box-shadow .35s ease, opacity .8s ease; transition-delay: 0ms; }
+
+/* ---------- 9. Animações ---------- */
+@keyframes shimmer { to { background-position: 250% 0; } }
+@keyframes pulse {
+  0% { box-shadow: 0 8px 30px -8px rgba(124, 58, 237, .8), 0 0 0 0 rgba(139, 92, 246, .55); }
+  70% { box-shadow: 0 8px 30px -8px rgba(124, 58, 237, .8), 0 0 0 18px rgba(139, 92, 246, 0); }
+  100% { box-shadow: 0 8px 30px -8px rgba(124, 58, 237, .8), 0 0 0 0 rgba(139, 92, 246, 0); }
+}
+@keyframes pulseGreen {
+  0% { box-shadow: 0 10px 30px -6px rgba(37, 211, 102, .6), 0 0 0 0 rgba(37, 211, 102, .5); }
+  70% { box-shadow: 0 10px 30px -6px rgba(37, 211, 102, .6), 0 0 0 16px rgba(37, 211, 102, 0); }
+  100% { box-shadow: 0 10px 30px -6px rgba(37, 211, 102, .6), 0 0 0 0 rgba(37, 211, 102, 0); }
+}
+@keyframes blink { 50% { opacity: .35; } }
+@keyframes bob { 50% { transform: translateY(-12px); } }
+@keyframes drift1 { to { transform: translate(120px, 90px) scale(1.15); } }
+@keyframes drift2 { to { transform: translate(-140px, 110px) scale(.9); } }
+@keyframes drift3 { to { transform: translate(100px, -80px) scale(1.2); } }
+@keyframes scan { to { background-position: 0 120px; } }
+@keyframes progress { to { width: 78%; } }
+@keyframes spin { to { --angle: 360deg; } }
+@keyframes fadeIn { from { opacity: 0; } }
+@keyframes pop { from { opacity: 0; transform: translateY(24px) scale(.96); } }
+@keyframes slideIn { from { opacity: 0; transform: translateY(12px); } }
+@keyframes fadeDown { from { opacity: 0; transform: translateY(-6px); } }
+
+/* ---------- 10. Responsivo ---------- */
+@media (min-width: 700px) {
+  .steps { grid-template-columns: repeat(3, 1fr); }
+  .help-cards { grid-template-columns: 1fr 1fr; }
+}
+
+@media (min-width: 980px) {
+  .hero-inner { grid-template-columns: 1.05fr .95fr; gap: 4rem; }
+  .plan-grid { grid-template-columns: repeat(3, 1fr); align-items: stretch; }
+  .plan.featured { transform: scale(1.04); }
+  .plan.featured:hover { transform: scale(1.04) translateY(-6px); }
+  .support-grid { grid-template-columns: 1.1fr .9fr; gap: 4rem; }
+  .help-cards { grid-template-columns: 1fr; position: sticky; top: calc(var(--header-h) + 24px); }
+  .js .plan.featured.reveal:not(.in) { transform: translateY(26px) scale(1.04); }
+}
+
+@media (max-width: 899px) {
+  .menu-toggle { display: grid; }
+  .auth-guest .btn-ghost { display: none; }
+  .nav-links {
+    position: absolute; top: var(--header-h); left: 0; right: 0;
+    flex-direction: column; align-items: stretch; gap: .2rem;
+    padding: 1rem max(1rem, env(safe-area-inset-left, 0px)) 1.4rem;
+    background: rgba(11, 11, 15, .96); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
+    border-bottom: 1px solid var(--line);
+    opacity: 0; visibility: hidden; transform: translateY(-10px);
+    transition: opacity .3s ease, transform .3s ease, visibility .3s;
+  }
+  .nav-links.open { opacity: 1; visibility: visible; transform: none; }
+  .nav-links a { padding: .85rem 1rem; font-size: 1.05rem; }
+  .nav-links a::after { display: none; }
+  .nav-mobile-login { display: inline-flex; margin-top: .6rem; }
+  .site-header.menu-open { background: rgba(11, 11, 15, .96); }
+}
+
+@media (max-width: 560px) {
+  .btn-lg { width: 100%; }
+  .cta-row { flex-direction: column; }
+  .user-chip { max-width: 130px; }
+  .wa-label { display: none; }
+  .wa-float { padding: .85rem; }
+  .f1 { left: 0; }
+  .f2 { right: 0; }
+  .plan-pill { position: static; align-self: flex-start; }
+  .modal { align-items: end; padding: 0; }
+  .modal-card { width: 100%; max-height: 94dvh; border-radius: 26px 26px 0 0; padding-bottom: max(1.6rem, env(safe-area-inset-bottom, 0px)); }
+}
+
+/* ---------- 11. Movimento reduzido ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  .js .reveal { opacity: 1; transform: none; }
+}
+
+</style>
+  <script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+
+  <!-- Ícones (sprite SVG) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+      <symbol id="i-tv" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2.5"/><path d="M8 21h8M12 17v4"/></symbol>
+      <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/></symbol>
+      <symbol id="i-devices" viewBox="0 0 24 24"><rect x="2.5" y="5" width="13" height="9" rx="1.8"/><path d="M6 18h6M9 14v4"/><rect x="17" y="9" width="4.5" height="9" rx="1.2"/></symbol>
+      <symbol id="i-headset" viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0116 0v2"/><rect x="3" y="13" width="4" height="6" rx="1.5"/><rect x="17" y="13" width="4" height="6" rx="1.5"/><path d="M19 19c0 1.5-1.5 2.5-4 2.5h-2"/></symbol>
+      <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 114 2c-.9.6-1.5 1.1-1.5 2.2M12 17h.01"/></symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+      <symbol id="i-whatsapp" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></symbol>
+    </defs>
+  </svg>
+
+  <a class="skip" href="#conteudo">Pular para o conteúdo</a>
+
+  <!-- ============ HEADER ============ -->
+  <header class="site-header" id="topo">
+    <div class="container nav">
+      <a class="logo" href="#inicio" aria-label="IPTV Stream, ir para o início">
+        <img class="logo-img" src="logo-scorpion-play.png" width="612" height="408" alt="Scorpion Play IPTV" decoding="async">
+      </a>
+
+      <nav class="nav-links" id="menu" aria-label="Principal">
+        <a href="#inicio">Início</a>
+        <a href="#planos">Planos</a>
+        <a href="#como-funciona">Como Funciona</a>
+        <a href="#duvidas">Dúvidas</a>
+        <a href="Painel_Afiliado.html">Seja afiliado</a>
+        <button type="button" class="btn btn-outline nav-mobile-login" data-auth="guest" data-open-auth="login">Entrar</button>
+      </nav>
+
+      <div class="nav-actions">
+        <div class="auth-guest" data-auth="guest">
+          <button type="button" class="btn btn-ghost" data-open-auth="login">Entrar</button>
+          <button type="button" class="btn btn-primary btn-sm" data-open-auth="register">Criar Conta</button>
+        </div>
+        <div class="auth-user" data-auth="user" hidden>
+          <span class="user-chip"><span class="avatar" id="userInitial" aria-hidden="true">U</span><span id="userName">Cliente</span></span>
+          <button type="button" class="btn btn-ghost" id="logoutBtn">Sair</button>
+        </div>
+        <button type="button" class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="menu" aria-label="Abrir menu">
+          <svg class="icon icon-menu"><use href="#i-menu"/></svg>
+          <svg class="icon icon-x"><use href="#i-close"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="conteudo">
+
+    <!-- ============ HERO ============ -->
+    <section class="hero" id="inicio">
+      <div class="hero-bg" aria-hidden="true">
+        <span class="blob b1"></span>
+        <span class="blob b2"></span>
+        <span class="blob b3"></span>
+        <span class="grid"></span>
+        <span class="spot" id="heroSpot"></span>
+      </div>
+
+      <div class="container hero-inner">
+        <div class="hero-copy">
+          <p class="eyebrow reveal"><span class="dot"></span>Streaming em 4K e Full HD</p>
+          <h1 class="reveal" style="--d:80ms">Seu entretenimento em <span class="grad">4K</span>, sem travar.</h1>
+          <p class="lead reveal" style="--d:160ms">Milhares de canais, filmes e séries ao vivo e sob demanda, na TV, no celular e no computador. Ative em minutos e assista quando quiser.</p>
+
+          <div class="cta-row reveal" style="--d:240ms">
+            <a class="btn btn-primary btn-lg pulse" href="#planos">Ver planos <svg class="icon"><use href="#i-arrow"/></svg></a>
+            <a class="btn btn-outline btn-lg" data-wa="teste" href="https://wa.me/5538991320815?text=Ola,%20quero%20fazer%20um%20teste%20do%20IPTV" target="_blank" rel="noopener noreferrer">Testar agora</a>
+          </div>
+
+          <ul class="trust reveal" style="--d:320ms">
+            <li><svg class="icon"><use href="#i-check"/></svg>Ativação rápida</li>
+            <li><svg class="icon"><use href="#i-check"/></svg>Suporte no WhatsApp</li>
+            <li><svg class="icon"><use href="#i-check"/></svg>Todos os aparelhos</li>
+          </ul>
+        </div>
+
+        <div class="hero-visual reveal" style="--d:200ms" aria-hidden="true">
+          <div class="screen">
+            <div class="screen-top">
+              <span class="live"><i></i>AO VIVO</span>
+              <span class="badge">4K HDR</span>
+            </div>
+            <div class="screen-art"><span class="big-play"><svg class="icon icon-fill"><use href="#i-play"/></svg></span></div>
+            <img class="screen-img" src="Logo Scorpion Play em Neon Roxo.png" alt="" loading="lazy" decoding="async">
+<span class="big-play"><svg class="icon icon-fill"><use href="#i-play"/></svg></span>
+            <div class="chips">
+              <span>Esportes</span><span>Filmes</span><span>Séries</span><span>Infantil</span>
+            </div>
+          </div>
+          <div class="float f1"><strong>Full HD / 4K</strong><small>Qualidade adaptável</small></div>
+          <div class="float f2"><strong>Multitelas</strong><small>TV, celular e PC</small></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ BANNER ============ -->
+    <section class="banner-sec" aria-label="Scorpion Play IPTV">
+      <div class="container reveal">
+        <a class="banner-link" href="#planos" aria-label="Assine agora: ver planos do Scorpion Play IPTV">
+          <picture>
+            <source srcset="banner scorpion.png" type="image/webp">
+            <img src="banner scorpion.png" width="1672" height="941" loading="lazy" decoding="async"
+                 alt="Scorpion Play IPTV: sua diversão sem limites. Canais ao vivo, filmes e séries, esportes, canais infantis e qualidade HD e 4K. Assine agora!">
+          </picture>
+        </a>
+      </div>
+    </section>
+
+    <!-- ============ DIFERENCIAIS ============ -->
+    <section class="section features" aria-label="Diferenciais">
+      <div class="container feature-grid">
+        <article class="feature glow reveal">
+          <span class="f-icon"><svg class="icon"><use href="#i-tv"/></svg></span>
+          <h3>Imagem em 4K e Full HD</h3>
+          <p>Qualidade que se ajusta à sua conexão, com imagem nítida e som limpo.</p>
+        </article>
+        <article class="feature glow reveal" style="--d:80ms">
+          <span class="f-icon"><svg class="icon"><use href="#i-devices"/></svg></span>
+          <h3>Funciona nos seus aparelhos</h3>
+          <p>Smart TV, TV Box, celular, tablet e computador, com a mesma conta.</p>
+        </article>
+        <article class="feature glow reveal" style="--d:160ms">
+          <span class="f-icon"><svg class="icon"><use href="#i-bolt"/></svg></span>
+          <h3>Ativação rápida</h3>
+          <p>Assine, receba seus dados de acesso e comece a assistir em poucos minutos.</p>
+        </article>
+        <article class="feature glow reveal" style="--d:240ms">
+          <span class="f-icon"><svg class="icon"><use href="#i-headset"/></svg></span>
+          <h3>Suporte de verdade</h3>
+          <p>Atendimento direto pelo WhatsApp para instalar, configurar e resolver problemas.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============ PLANOS ============ -->
+    <section class="section plans" id="planos">
+      <div class="container">
+        <header class="section-head center reveal">
+          <p class="eyebrow"><span class="dot"></span>Planos</p>
+          <h2>Escolha o plano ideal para você</h2>
+          <p class="sub">Quanto maior o período, menor o valor por mês. Todos os planos incluem os mesmos recursos.</p>
+        </header>
+
+        <div class="plan-grid">
+
+          <!-- Mensal -->
+          <article class="plan glow reveal" data-plan="mensal">
+            <header>
+              <h3>Mensal</h3>
+              <p class="plan-desc">Flexibilidade para começar.</p>
+            </header>
+            <p class="price"><span class="cur">R$</span><span class="amount">19,90</span><span class="per">/mês</span></p>
+            <p class="price-note">Renovação a cada mês</p>
+            <ul class="benefits">
+              <li><svg class="icon"><use href="#i-check"/></svg>Canais, filmes e séries</li>
+              <li><svg class="icon"><use href="#i-check"/></svg>Qualidade Full HD e 4K</li>
+              <li><svg class="icon"><use href="#i-check"/></svg>Smart TV, celular, TV Box e PC</li>
+              <li><svg class="icon"><use href="#i-check"/></svg>Suporte técnico no WhatsApp</li>
+            </ul>
+            <button type="button" class="btn btn-outline btn-block" data-subscribe="mensal">Assinar Agora</button>
+          </article>
+
+          <!-- Trimestral -->
+          <article class="plan glow reveal" style="--d:100ms" data-plan="trimestral">
+            <span class="plan-pill">Custo-benefício</span>
+            <header>
+              <h3>Trimestral <small>3 meses</small></h3>
+              <p class="plan-desc">Economize sem se prender por muito tempo.</p>
+            </header>
+            <p class="price"><span class="cur">R$</span><span class="amount">54,90</span><span class="per">/3 meses</span></p>
+            <p class="price-note">Equivale a R$ <span data-permonth>18,30</span> por mês</p>
+            <ul class="benefits">
+              <li><svg class="icon"><use href="#i-check"/></svg>Tudo do plano Mensal</li>
+              <li><svg class="icon"><use href="#i-check"/></svg>Economia de <span data-save>8%</span> sobre o mensal</li>
+              <li><svg class="icon"><use href="#i-check"/></svg>Um pagamento a cada 3 meses</li>
+              <li><svg class="icon"><use href="#i-check"/></svg>Suporte técnico no WhatsApp</li>
+            </ul>
+            <button type="button" class="btn btn-outline btn-block" data-subscribe="trimestral">Assinar Agora</button>
+          </article>
+
+          <!-- Anual (destaque) -->
+          <article class="plan featured reveal" style="--d:200ms" data-plan="anual">
+            <span class="plan-tag">Mais Popular · Maior Economia</span>
+            <header>
+              <h3>Anual <small>1 ano</small></h3>
+              <p class="plan-desc">O menor valor por mês, o ano inteiro.</p>
+            </header>
+            <p class="price"><span class="cur">R$</span><span class="amount">189,90</span><span class="per">/ano</span></p>
+            <p class="price-note">Equivale a R$ <span data-permonth>15,83</span> por mês</p>
+            <ul class="benefits">
+              <li><svg class="icon"><use href="#i-check"/></svg>Tudo do plano Trimestral</li>
+              <li><svg class="icon"><use href="#i-check"/></svg>Economia de <span data-save>20%</span> sobre o mensal</li>
+              <li><svg class="icon"><use href="#i-check"/></svg>Um pagamento, 12 meses de acesso</li>
+              <li><svg class="icon"><use href="#i-check"/></svg>Atendimento prioritário</li>
+            </ul>
+            <button type="button" class="btn btn-primary btn-block pulse" data-subscribe="anual">Assinar Agora</button>
+          </article>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ COMO FUNCIONA ============ -->
+    <section class="section how" id="como-funciona">
+      <div class="container">
+        <header class="section-head reveal">
+          <p class="eyebrow"><span class="dot"></span>Como funciona</p>
+          <h2>Do cadastro ao primeiro play em 3 passos</h2>
+        </header>
+
+        <ol class="steps">
+          <li class="step glow reveal">
+            <span class="step-n">1</span>
+            <h3>Crie sua conta</h3>
+            <p>Informe nome, e-mail e WhatsApp. Leva menos de um minuto.</p>
+          </li>
+          <li class="step glow reveal" style="--d:100ms">
+            <span class="step-n">2</span>
+            <h3>Escolha seu plano</h3>
+            <p>Mensal, trimestral ou anual. Você decide o período que faz mais sentido.</p>
+          </li>
+          <li class="step glow reveal" style="--d:200ms">
+            <span class="step-n">3</span>
+            <h3>Receba o acesso e assista</h3>
+            <p>Enviamos seus dados de acesso e ajudamos na instalação pelo WhatsApp, se precisar.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ============ DÚVIDAS E SUPORTE ============ -->
+    <section class="section support" id="duvidas">
+      <div class="container support-grid">
+
+        <div class="faq-wrap">
+          <header class="section-head reveal">
+            <p class="eyebrow"><span class="dot"></span>Dúvidas</p>
+            <h2>Perguntas frequentes</h2>
+          </header>
+
+          <div class="faq reveal">
+            <details>
+              <summary>Quais aparelhos são compatíveis?</summary>
+              <p>Smart TVs, TV Box, celulares Android e iPhone, tablets e computadores. Se tiver dúvida sobre o seu aparelho, é só chamar no WhatsApp.</p>
+            </details>
+            <details>
+              <summary>Como recebo meu acesso?</summary>
+              <p>Depois da assinatura, enviamos seus dados de acesso e as instruções de instalação para o seu WhatsApp.</p>
+            </details>
+            <details>
+              <summary>Que velocidade de internet eu preciso?</summary>
+              <p>Recomendamos uma conexão estável de pelo menos 15 Mbps para Full HD e 25 Mbps para 4K. Wi-Fi 5 GHz ou cabo de rede ajudam bastante.</p>
+            </details>
+            <details>
+              <summary>Posso testar antes de assinar?</summary>
+              <p>Sim. Peça um teste pelo WhatsApp e confira a qualidade no seu aparelho antes de escolher o plano.</p>
+            </details>
+            <details>
+              <summary>Quais são as formas de pagamento?</summary>
+              <p>As formas disponíveis aparecem na hora da assinatura. Se preferir, o atendimento pelo WhatsApp também orienta você no pagamento.</p>
+            </details>
+          </div>
+        </div>
+
+        <div class="help-cards">
+          <article class="help-card glow reveal" id="suporte">
+            <span class="f-icon"><svg class="icon"><use href="#i-headset"/></svg></span>
+            <h3>Suporte técnico</h3>
+            <p>Problema com canal, travamento ou instalação? Fale com a gente agora.</p>
+            <a class="btn btn-primary btn-block" data-wa="suporte" href="https://wa.me/5538991320815?text=Ola,%20preciso%20de%20suporte%20com%20meu%20IPTV" target="_blank" rel="noopener noreferrer">
+              <svg class="icon icon-fill"><use href="#i-whatsapp"/></svg>Falar com o suporte
+            </a>
+          </article>
+
+          <article class="help-card glow reveal" style="--d:120ms">
+            <span class="f-icon"><svg class="icon"><use href="#i-help"/></svg></span>
+            <h3>Tirar dúvidas</h3>
+            <p>Quer entender melhor os planos antes de assinar? Pergunte pelo WhatsApp.</p>
+            <a class="btn btn-outline btn-block" data-wa="duvidas" href="https://wa.me/5538991320815?text=Ola,%20tenho%20uma%20duvida%20sobre%20os%20planos%20de%20IPTV" target="_blank" rel="noopener noreferrer">
+              <svg class="icon icon-fill"><use href="#i-whatsapp"/></svg>Tirar minhas dúvidas
+            </a>
+          </article>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ============ CTA FINAL ============ -->
+    <section class="section cta-final">
+      <div class="container">
+        <div class="cta-box reveal">
+          <h2>Pronto para assistir?</h2>
+          <p>Crie sua conta agora e escolha o plano que cabe no seu bolso.</p>
+          <div class="cta-row">
+            <button type="button" class="btn btn-primary btn-lg pulse" data-open-auth="register" data-auth="guest">Criar Conta</button>
+            <a class="btn btn-outline btn-lg" href="#planos">Ver planos</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="site-footer">
+    <div class="container foot">
+      <a class="logo" href="#inicio" aria-label="IPTV Stream, voltar ao topo">
+        <img class="logo-img" src="logo-scorpion-play.png" width="612" height="408" alt="Scorpion Play IPTV" decoding="async">
+      </a>
+      <nav class="foot-links" aria-label="Rodapé">
+        <a href="#planos">Planos</a>
+        <a href="#como-funciona">Como Funciona</a>
+        <a href="#duvidas">Dúvidas</a>
+        <a data-wa="suporte" href="https://wa.me/5538991320815?text=Ola,%20preciso%20de%20suporte%20com%20meu%20IPTV" target="_blank" rel="noopener noreferrer">Suporte</a>
+        <a href="Painel_Afiliado.html">Seja afiliado</a>
+        <a href="Painel_Afiliado.html?entrar=1">Área do afiliado</a>
+      </nav>
+      <p class="copy">&copy; <span id="year">2026</span> IPTV Stream. Todos os direitos reservados.</p>
+    </div>
+  </footer>
+
+  <!-- WhatsApp flutuante -->
+  <a class="wa-float" data-wa="suporte" href="https://wa.me/5538991320815?text=Ola,%20preciso%20de%20suporte%20com%20meu%20IPTV" target="_blank" rel="noopener noreferrer" aria-label="Falar com o suporte pelo WhatsApp">
+    <svg class="icon icon-fill"><use href="#i-whatsapp"/></svg>
+    <span class="wa-label">Suporte</span>
+  </a>
+
+  <!-- ============ CHECKOUT MISTIC PAY ============ -->
+  <div class="modal" id="paymentModal" hidden>
+    <div class="modal-backdrop" data-close-payment></div>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="paymentTitle">
+      <button type="button" class="modal-close" data-close-payment aria-label="Fechar"><svg class="icon"><use href="#i-close"/></svg></button>
+      <div class="auth-head">
+        <h2 id="paymentTitle">Finalizar assinatura</h2>
+        <p id="paymentSubtitle">Informe seu nome e CPF para gerar o PIX com segurança.</p>
+      </div>
+      <p class="plan-note" id="paymentPlanNote">Plano escolhido: <b id="paymentPlanName"></b> · <b id="paymentPlanPrice"></b></p>
+      <form class="auth-form" id="paymentForm" novalidate>
+        <div class="field">
+          <label for="payName">Nome completo</label>
+          <input id="payName" name="name" type="text" autocomplete="name" placeholder="Seu nome e sobrenome" required>
+          <small class="error" id="payNameErr" role="alert"></small>
+        </div>
+        <div class="field">
+          <label for="payCpf">CPF</label>
+          <input id="payCpf" name="cpf" type="text" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="000.000.000-00" required>
+          <small class="error" id="payCpfErr" role="alert"></small>
+        </div>
+        <p class="form-error" id="paymentError" role="alert"></p>
+        <button type="submit" class="btn btn-primary btn-block btn-lg" id="paymentSubmit">Gerar pagamento PIX</button>
+      </form>
+      <div id="pixResult" hidden>
+        <div id="pixPending">
+          <h3>PIX gerado!</h3>
+          <p id="pixStatusText">Escaneie o QR Code ou copie o código abaixo para pagar.</p>
+          <img id="pixQrImage" alt="QR Code PIX" style="display:none;max-width:240px;width:100%;height:auto;margin:16px auto;background:#fff;padding:10px;border-radius:12px">
+          <label for="pixCopyPaste">PIX copia e cola</label>
+          <textarea id="pixCopyPaste" rows="4" readonly style="width:100%;margin-top:8px"></textarea>
+          <button type="button" class="btn btn-primary btn-block" id="copyPixBtn">Copiar código PIX</button>
+          <p class="plan-note" style="margin-top:14px">Aguardando o pagamento. A confirmação é automática, não precisa sair desta tela.</p>
+          <p class="form-error" id="pixError" role="alert"></p>
+        </div>
+        <div id="pixPaid" hidden>
+          <h3>Pagamento confirmado!</h3>
+          <p>Seu plano foi ativado. Os dados de acesso serão enviados em breve. Se precisar de algo, fale com o suporte.</p>
+          <a class="btn btn-primary btn-block" id="pixWaLink" href="#" target="_blank" rel="noopener">Falar com o suporte</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ MODAL DE AUTENTICAÇÃO ============ -->
+  <div class="modal" id="authModal" hidden>
+    <div class="modal-backdrop" data-close-auth></div>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+      <button type="button" class="modal-close" data-close-auth aria-label="Fechar"><svg class="icon"><use href="#i-close"/></svg></button>
+
+      <div class="auth-head">
+        <h2 id="authTitle">Criar conta</h2>
+        <p id="authSub">Leva menos de um minuto.</p>
+      </div>
+
+      <div class="auth-tabs" role="tablist" aria-label="Acesso">
+        <button type="button" role="tab" id="tab-register" aria-selected="true" aria-controls="registerForm" data-auth-tab="register">Criar conta</button>
+        <button type="button" role="tab" id="tab-login" aria-selected="false" aria-controls="loginForm" data-auth-tab="login">Entrar</button>
+        <span class="tab-ink" aria-hidden="true"></span>
+      </div>
+
+      <p class="plan-note" id="planNote" hidden>Plano escolhido: <b id="planNoteName"></b></p>
+
+      <!-- Criar conta -->
+      <form class="auth-form" id="registerForm" role="tabpanel" aria-labelledby="tab-register" novalidate>
+        <div class="field">
+          <label for="regName">Nome completo</label>
+          <input id="regName" name="name" type="text" autocomplete="name" placeholder="Seu nome e sobrenome" required>
+          <small class="error" id="regNameErr" role="alert"></small>
+        </div>
+        <div class="field">
+          <label for="regEmail">E-mail</label>
+          <input id="regEmail" name="email" type="email" autocomplete="email" inputmode="email" placeholder="voce@exemplo.com" required>
+          <small class="error" id="regEmailErr" role="alert"></small>
+        </div>
+        <div class="field">
+          <label for="regPhone">Telefone / WhatsApp</label>
+          <input id="regPhone" name="phone" type="tel" autocomplete="tel-national" inputmode="tel" placeholder="(00) 00000-0000" required>
+          <small class="error" id="regPhoneErr" role="alert"></small>
+        </div>
+        <div class="field">
+          <label for="regPass">Senha</label>
+          <div class="pass-wrap">
+            <input id="regPass" name="password" type="password" autocomplete="new-password" placeholder="Mínimo de 8 caracteres" required>
+            <button type="button" class="pass-toggle" data-toggle-pass="regPass" aria-label="Mostrar senha">Mostrar</button>
+          </div>
+          <small class="error" id="regPassErr" role="alert"></small>
+        </div>
+        <div class="field">
+          <label for="regPass2">Confirmar senha</label>
+          <div class="pass-wrap">
+            <input id="regPass2" name="password2" type="password" autocomplete="new-password" placeholder="Repita a senha" required>
+            <button type="button" class="pass-toggle" data-toggle-pass="regPass2" aria-label="Mostrar senha">Mostrar</button>
+          </div>
+          <small class="error" id="regPass2Err" role="alert"></small>
+        </div>
+        <p class="form-error" id="registerError" role="alert"></p>
+        <button type="submit" class="btn btn-primary btn-block btn-lg" id="registerBtn">Criar minha conta</button>
+        <p class="switch">Já tem conta? <button type="button" class="link" data-auth-tab="login">Entrar</button></p>
+      </form>
+
+      <!-- Entrar -->
+      <form class="auth-form" id="loginForm" role="tabpanel" aria-labelledby="tab-login" novalidate hidden>
+        <div class="field">
+          <label for="logEmail">E-mail</label>
+          <input id="logEmail" name="email" type="email" autocomplete="email" inputmode="email" placeholder="voce@exemplo.com" required>
+          <small class="error" id="logEmailErr" role="alert"></small>
+        </div>
+        <div class="field">
+          <label for="logPass">Senha</label>
+          <div class="pass-wrap">
+            <input id="logPass" name="password" type="password" autocomplete="current-password" placeholder="Sua senha" required>
+            <button type="button" class="pass-toggle" data-toggle-pass="logPass" aria-label="Mostrar senha">Mostrar</button>
+          </div>
+          <small class="error" id="logPassErr" role="alert"></small>
+        </div>
+        <p class="form-error" id="loginError" role="alert"></p>
+        <button type="submit" class="btn btn-primary btn-block btn-lg" id="loginBtn">Entrar</button>
+        <p class="switch">
+          <a data-wa="suporte" href="https://wa.me/5538991320815?text=Ola,%20preciso%20de%20suporte%20com%20meu%20IPTV" target="_blank" rel="noopener noreferrer">Esqueci minha senha</a>
+          <span aria-hidden="true">·</span>
+          Não tem conta? <button type="button" class="link" data-auth-tab="register">Criar conta</button>
+        </p>
+      </form>
+
+      <!-- Sucesso -->
+      <div class="auth-success" id="authSuccess" hidden>
+        <span class="ok-ring"><svg class="icon"><use href="#i-check"/></svg></span>
+        <h3 id="successTitle">Tudo certo!</h3>
+        <p id="successText">Sua conta está pronta.</p>
+        <a class="btn btn-primary btn-block btn-lg" id="continueBtn" href="#pagar" hidden>Continuar para o pagamento</a>
+        <button type="button" class="btn btn-ghost btn-block" data-close-auth>Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Scripts (ordem importa) -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.1/dist/umd/supabase.js"></script>
+<script>
+/* =====================================================
+   config.js — configurações centrais do site
+   Edite aqui: número do WhatsApp, mensagens, planos e checkout.
+   Namespace global: window.IPTV
+   ===================================================== */
+(function () {
+  'use strict';
+
+  var IPTV = (window.IPTV = window.IPTV || {});
+
+  IPTV.config = {
+    brand: 'IPTV Stream',
+
+    // Número no formato internacional, sem + e sem espaços
+    whatsapp: '5538991320815',
+
+    // Mensagens iniciais do WhatsApp (sem acentos para evitar problemas de codificação)
+    messages: {
+      suporte: 'Ola, preciso de suporte com meu IPTV',
+      duvidas: 'Ola, tenho uma duvida sobre os planos de IPTV',
+      teste: 'Ola, quero fazer um teste do IPTV',
+      assinar: function (planName) {
+        return 'Ola, quero assinar o plano ' + planName + ' do IPTV';
+      }
+    },
+
+    // Planos (os preços exibidos ficam no index.html)
+    plans: {
+      mensal: { name: 'Mensal', amount: 19.90 },
+      trimestral: { name: 'Trimestral (3 meses)', amount: 54.90 },
+      anual: { name: 'Anual (1 ano)', amount: 189.90 }
+    },
+
+    // A Edge Function do Supabase faz a chamada segura à MisticPay.
+    // Nunca coloque MISTIC_CLIENT_SECRET neste arquivo.
+    misticFunctionUrl: 'https://plgbxadtnfomfywkanwp.supabase.co/functions/v1/mistic-checkout',
+    misticStatusUrl: 'https://plgbxadtnfomfywkanwp.supabase.co/functions/v1/mistic-status',
+
+    // Mantido apenas para compatibilidade com links antigos; não é usado ao assinar.
+    checkoutUrl: null,
+
+    // FUTURO (painel admin e afiliados): base da API do back-end.
+    api: { baseUrl: null },
+
+    // Chaves usadas no localStorage
+    storage: {
+      users: 'iptv.users',
+      session: 'iptv.session',
+      ref: 'iptv.ref',
+      plan: 'iptv.plan',
+      affiliates: 'iptv.affiliates',
+      sales: 'iptv.sales',
+      settings: 'iptv.settings'
+    }
+  };
+
+  /* ---------- Utilitários compartilhados ---------- */
+
+  IPTV.waLink = function (key) {
+    var cfg = IPTV.config;
+    var args = Array.prototype.slice.call(arguments, 1);
+    var m = cfg.messages[key];
+    var text = typeof m === 'function' ? m.apply(null, args) : m || '';
+    return 'https://wa.me/' + cfg.whatsapp + '?text=' + encodeURIComponent(text);
+  };
+
+  IPTV.checkoutLink = function (planKey) {
+    var cfg = IPTV.config;
+    var plan = cfg.plans[planKey];
+    if (cfg.checkoutUrl) return cfg.checkoutUrl.replace('{plan}', encodeURIComponent(planKey));
+    return IPTV.waLink('assinar', plan ? plan.name : planKey);
+  };
+
+  /* ---------- Supabase (banco de dados + login) ---------- */
+  IPTV.config.supabase = {
+    url: 'https://plgbxadtnfomfywkanwp.supabase.co',
+    anonKey: 'sb_publishable_HtzmcPgLn96bJa6ZqKoWAg_cFPtjc_K'   // chave pública (publishable): a segurança vem das regras RLS do banco
+  };
+  IPTV.sb = null;
+  try {
+    if (window.supabase && window.supabase.createClient) {
+      IPTV.sb = window.supabase.createClient(IPTV.config.supabase.url, IPTV.config.supabase.anonKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+    }
+  } catch (e) { IPTV.sb = null; }
+
+  // Preços e WhatsApp definidos no painel admin (tabela "settings")
+  function fmtBRL(n) { return n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  IPTV.applyPrices = function () {
+    var prices = (IPTV.settings && IPTV.settings.prices) || {};
+    var months = { mensal: 1, trimestral: 3, anual: 12 };
+    var base = Number(prices.mensal) > 0 ? Number(prices.mensal) : 0;
+    Object.keys(months).forEach(function (key) {
+      var price = Number(prices[key]);
+      var card = document.querySelector('[data-plan="' + key + '"]');
+      if (!card || !(price > 0)) return;
+      var amount = card.querySelector('.amount');
+      if (amount) amount.textContent = fmtBRL(price);
+      var perMonth = card.querySelector('[data-permonth]');
+      if (perMonth) perMonth.textContent = fmtBRL(price / months[key]);
+      var save = card.querySelector('[data-save]');
+      if (save && base && months[key] > 1) {
+        var pct = Math.round((1 - price / (base * months[key])) * 100);
+        if (pct > 0) save.textContent = pct + '%';
+      }
+    });
+  };
+  IPTV.loadSettings = function () {
+    if (!IPTV.sb) return Promise.resolve();
+    return IPTV.sb.from('settings').select('data').eq('id', 1).maybeSingle().then(function (r) {
+      var s = (r && r.data && r.data.data) || {};
+      IPTV.settings = s;
+      if (/^\d{12,13}$/.test(String(s.whatsapp || ''))) IPTV.config.whatsapp = String(s.whatsapp);
+      Array.prototype.forEach.call(document.querySelectorAll('[data-wa]'), function (a) { a.href = IPTV.waLink(a.getAttribute('data-wa')); });
+      IPTV.applyPrices();
+    }).catch(function () { /* mantém os valores do próprio site */ });
+  };
+
+  // localStorage seguro (pode falhar em modo privado)
+  IPTV.store = {
+    get: function (key, fallback) {
+      try {
+        var raw = localStorage.getItem(key);
+        return raw === null ? fallback : JSON.parse(raw);
+      } catch (e) {
+        return fallback;
+      }
+    },
+    set: function (key, value) {
+      try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch (e) { return false; }
+    },
+    remove: function (key) {
+      try { localStorage.removeItem(key); } catch (e) { /* ignora */ }
+    }
+  };
+})();
+
+</script>
+  <script>
+/* =====================================================
+   ui.js — interações visuais (sem regra de negócio)
+   Revelar ao rolar, header, menu mobile, brilho do cursor,
+   links do WhatsApp, FAQ e toast.
+   ===================================================== */
+(function () {
+  'use strict';
+
+  var IPTV = window.IPTV;
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  IPTV.$ = $;
+  IPTV.$$ = $$;
+
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* Fade-in ao rolar */
+  function initReveal() {
+    var els = $$('.reveal');
+    if (!('IntersectionObserver' in window) || reduceMotion) {
+      els.forEach(function (el) { el.classList.add('in'); });
+      return;
+    }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+    els.forEach(function (el) { io.observe(el); });
+  }
+
+  /* Header com fundo ao rolar + menu mobile */
+  function initHeader() {
+    var header = $('.site-header');
+    var toggle = $('#menuToggle');
+    var menu = $('#menu');
+
+    function onScroll() { header.classList.toggle('is-scrolled', window.scrollY > 8); }
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+
+    function setMenu(open) {
+      menu.classList.toggle('open', open);
+      header.classList.toggle('menu-open', open);
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.setAttribute('aria-label', open ? 'Fechar menu' : 'Abrir menu');
+    }
+
+    toggle.addEventListener('click', function () {
+      setMenu(toggle.getAttribute('aria-expanded') !== 'true');
+    });
+    menu.addEventListener('click', function (e) {
+      if (e.target.closest('a, button')) setMenu(false);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') setMenu(false);
+    });
+    window.addEventListener('resize', function () {
+      if (window.innerWidth >= 900) setMenu(false);
+    });
+  }
+
+  /* Luz roxa que segue o mouse no hero */
+  function initHeroSpot() {
+    var hero = $('.hero');
+    var spot = $('#heroSpot');
+    if (!hero || !spot || reduceMotion) return;
+    var raf = 0;
+    hero.addEventListener('pointermove', function (e) {
+      if (raf) return;
+      raf = requestAnimationFrame(function () {
+        var r = hero.getBoundingClientRect();
+        spot.style.setProperty('--mx', e.clientX - r.left + 'px');
+        spot.style.setProperty('--my', e.clientY - r.top + 'px');
+        raf = 0;
+      });
+    }, { passive: true });
+  }
+
+  /* Brilho neon nos cards seguindo o cursor */
+  function initGlowCards() {
+    document.addEventListener('pointermove', function (e) {
+      var card = e.target.closest && e.target.closest('.glow');
+      if (!card) return;
+      var r = card.getBoundingClientRect();
+      card.style.setProperty('--mx', e.clientX - r.left + 'px');
+      card.style.setProperty('--my', e.clientY - r.top + 'px');
+    }, { passive: true });
+  }
+
+  /* Links do WhatsApp lidos do config.js */
+  function initWhatsAppLinks() {
+    $$('[data-wa]').forEach(function (a) {
+      a.href = IPTV.waLink(a.getAttribute('data-wa'));
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+    });
+  }
+
+  /* FAQ: abre um item por vez */
+  function initFaq() {
+    var items = $$('.faq details');
+    items.forEach(function (d) {
+      d.addEventListener('toggle', function () {
+        if (!d.open) return;
+        items.forEach(function (other) { if (other !== d) other.open = false; });
+      });
+    });
+  }
+
+  /* Aviso rápido */
+  var toastTimer = 0;
+  IPTV.toast = function (message) {
+    var el = $('#toast');
+    if (!el) return;
+    el.textContent = message;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 3600);
+  };
+
+  IPTV.ui = {
+    init: function () {
+      initReveal();
+      initHeader();
+      initHeroSpot();
+      initGlowCards();
+      initWhatsAppLinks();
+      initFaq();
+      var year = $('#year');
+      if (year) year.textContent = new Date().getFullYear();
+    }
+  };
+})();
+
+</script>
+  <script>
+/* =====================================================
+   auth.js — cadastro, login e modal
+   ATENÇÃO: a camada "Service" abaixo é uma SIMULAÇÃO no navegador
+   (localStorage) para o front-end funcionar enquanto o back-end não existe.
+   Ela NÃO é segura para produção. Ao criar o painel admin, troque apenas
+   o objeto Service por chamadas fetch() à sua API (IPTV.config.api.baseUrl).
+   ===================================================== */
+(function () {
+  'use strict';
+
+  var IPTV = window.IPTV;
+  var C = IPTV.config;
+  var $ = IPTV.$;
+  var $$ = IPTV.$$;
+
+  /* ---------- Validação ---------- */
+  var Validate = {
+    name: function (v) {
+      v = v.trim();
+      if (v.length < 3 || v.split(/\s+/).length < 2) return 'Informe nome e sobrenome.';
+      return '';
+    },
+    email: function (v) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) ? '' : 'Informe um e-mail válido.';
+    },
+    phone: function (v) {
+      var d = v.replace(/\D/g, '');
+      if (d.length < 10 || d.length > 11) return 'Informe DDD e número, com 10 ou 11 dígitos.';
+      if (d.length === 11 && d.charAt(2) !== '9') return 'Celular com 11 dígitos deve começar com 9 após o DDD.';
+      return '';
+    },
+    password: function (v) {
+      if (v.length < 8) return 'A senha precisa ter pelo menos 8 caracteres.';
+      if (!/[A-Za-z]/.test(v) || !/\d/.test(v)) return 'Use letras e números na senha.';
+      return '';
+    },
+    confirm: function (v, original) {
+      return v === original && v !== '' ? '' : 'As senhas não conferem.';
+    },
+    required: function (v) { return v ? '' : 'Preencha este campo.'; }
+  };
+
+  function maskPhone(value) {
+    var d = value.replace(/\D/g, '').slice(0, 11);
+    if (d.length === 0) return '';
+    if (d.length <= 2) return '(' + d;
+    if (d.length <= 6) return '(' + d.slice(0, 2) + ') ' + d.slice(2);
+    if (d.length <= 10) return '(' + d.slice(0, 2) + ') ' + d.slice(2, 6) + '-' + d.slice(6);
+    return '(' + d.slice(0, 2) + ') ' + d.slice(2, 7) + '-' + d.slice(7);
+  }
+
+  /* ---------- Service (simulação local, trocar por API) ---------- */
+  function randomId() {
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    return 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  }
+
+  function hashPassword(password, salt) {
+    var data = salt + ':' + password;
+    if (window.crypto && crypto.subtle && window.TextEncoder) {
+      return crypto.subtle.digest('SHA-256', new TextEncoder().encode(data)).then(function (buf) {
+        return Array.prototype.map.call(new Uint8Array(buf), function (b) {
+          return ('0' + b.toString(16)).slice(-2);
+        }).join('');
+      });
+    }
+    // Reserva fraca, só para demonstração em contextos sem crypto.subtle
+    var h = 2166136261;
+    for (var i = 0; i < data.length; i++) { h ^= data.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return Promise.resolve('demo-' + (h >>> 0).toString(16));
+  }
+
+  function publicUser(u) {
+    return { id: u.id, name: u.name, email: u.email, phone: u.phone, plan: u.plan, role: u.role };
+  }
+
+  function mapAuthError(err) {
+    var m = String((err && err.message) || '').toLowerCase();
+    if (m.indexOf('already registered') > -1 || m.indexOf('already been registered') > -1) return 'Este e-mail já está cadastrado. Tente entrar.';
+    if (m.indexOf('invalid login') > -1) return 'E-mail ou senha incorretos.';
+    if (m.indexOf('not confirmed') > -1) return 'Confirme seu e-mail pelo link que enviamos antes de entrar.';
+    if (m.indexOf('rate limit') > -1 || m.indexOf('too many') > -1) return 'Muitas tentativas. Aguarde um pouco e tente de novo.';
+    if (m.indexOf('password') > -1) return 'A senha não foi aceita. Use pelo menos 8 caracteres, com letras e números.';
+    return 'Não foi possível concluir agora. Tente novamente em instantes.';
+  }
+  function userFromAuth(u) {
+    var md = (u && u.user_metadata) || {};
+    return { id: u.id, name: md.name || String(u.email || '').split('@')[0], email: u.email, phone: md.phone || '', plan: md.plan || null, role: 'customer' };
+  }
+
+  // Cadastro e login pelo Supabase Auth. O perfil do cliente é criado no banco por um gatilho (ver supabase-setup.sql).
+  var Service = {
+    register: function (data) {
+      if (!IPTV.sb) return Promise.reject(new Error('Sem conexão com o servidor. Recarregue a página.'));
+      var meta = {
+        name: data.name.trim(), phone: data.phone, plan: data.plan || '',
+        ref: IPTV.store.get(C.storage.ref, null) || ''
+      };
+      return IPTV.sb.auth.signUp({ email: data.email.trim().toLowerCase(), password: data.password, options: { data: meta } })
+        .then(function (r) {
+          if (r.error) throw new Error(mapAuthError(r.error));
+          var u = r.data && r.data.user;
+          if (u && u.identities && u.identities.length === 0) throw new Error('Este e-mail já está cadastrado. Tente entrar.');
+          if (!r.data.session) throw new Error('Conta criada! Enviamos um link de confirmação para o seu e-mail. Confirme e depois entre.');
+          return userFromAuth(u);
+        });
+    },
+
+    login: function (data) {
+      if (!IPTV.sb) return Promise.reject(new Error('Sem conexão com o servidor. Recarregue a página.'));
+      return IPTV.sb.auth.signInWithPassword({ email: data.email.trim().toLowerCase(), password: data.password })
+        .then(function (r) {
+          if (r.error) throw new Error(mapAuthError(r.error));
+          return userFromAuth(r.data.user);
+        });
+    }
+  };
+
+  /* ---------- Sessão ---------- */
+  var Session = {
+    get: function () { return IPTV.store.get(C.storage.session, null); },
+    set: function (user) { IPTV.store.set(C.storage.session, user); },
+    clear: function () { IPTV.store.remove(C.storage.session); }
+  };
+
+  // A sessão de verdade fica no Supabase; o que está no navegador é só um espelho para a tela.
+  function restoreSession() {
+    if (!IPTV.sb) return;
+    IPTV.sb.auth.getSession().then(function (r) {
+      var s = r && r.data && r.data.session;
+      if (s && s.user) Session.set(userFromAuth(s.user)); else Session.clear();
+      renderSession();
+    }).catch(function () { /* ignora */ });
+  }
+
+  function renderSession() {
+    var user = Session.get();
+    $$('[data-auth="guest"]').forEach(function (el) { el.hidden = !!user; });
+    $$('[data-auth="user"]').forEach(function (el) { el.hidden = !user; });
+    if (user) {
+      var first = user.name.split(' ')[0];
+      $('#userName').textContent = first;
+      $('#userInitial').textContent = first.charAt(0).toUpperCase();
+    }
+  }
+
+  /* ---------- Modal ---------- */
+  var modal, card, opener = null, mode = 'register';
+  var TITLES = {
+    register: ['Criar conta', 'Leva menos de um minuto.'],
+    login: ['Entrar', 'Bem-vindo de volta.']
+  };
+
+  function setMode(next) {
+    mode = next;
+    $('#authTitle').textContent = TITLES[next][0];
+    $('#authSub').textContent = TITLES[next][1];
+    $('.auth-tabs').setAttribute('data-mode', next);
+    $$('[role="tab"]').forEach(function (t) {
+      t.setAttribute('aria-selected', String(t.getAttribute('data-auth-tab') === next));
+    });
+    $('#registerForm').hidden = next !== 'register';
+    $('#loginForm').hidden = next !== 'login';
+    $('#authSuccess').hidden = true;
+    $('.auth-head').hidden = false;
+    $('.auth-tabs').hidden = false;
+    clearErrors();
+  }
+
+  function showPlanNote() {
+    var key = IPTV.store.get(C.storage.plan, null);
+    var plan = key && C.plans[key];
+    $('#planNote').hidden = !plan;
+    if (plan) $('#planNoteName').textContent = plan.name;
+  }
+
+  function focusables() {
+    return $$('a[href], button:not([disabled]), input, [tabindex]:not([tabindex="-1"])', card)
+      .filter(function (el) { return !el.closest('[hidden]') && el.offsetParent !== null; });
+  }
+
+  function openModal(nextMode, from) {
+    opener = from || document.activeElement;
+    setMode(nextMode || 'register');
+    showPlanNote();
+    modal.hidden = false;
+    document.body.classList.add('modal-open');
+    var first = $(nextMode === 'login' ? '#logEmail' : '#regName');
+    setTimeout(function () { if (first) first.focus(); }, 60);
+  }
+
+  function closeModal() {
+    modal.hidden = true;
+    document.body.classList.remove('modal-open');
+    if (opener && opener.focus) opener.focus();
+  }
+
+  /* ---------- Erros de formulário ---------- */
+  function setError(input, message) {
+    var err = $('#' + input.id + 'Err');
+    if (message) input.setAttribute('aria-invalid', 'true');
+    else input.removeAttribute('aria-invalid');
+    if (err) err.textContent = message || '';
+    return !message;
+  }
+
+  function clearErrors() {
+    $$('.field input', modal).forEach(function (i) { setError(i, ''); });
+    $('#registerError').textContent = '';
+    $('#loginError').textContent = '';
+  }
+
+  function setBusy(btn, busy, label) {
+    btn.disabled = busy;
+    btn.textContent = busy ? label : btn.getAttribute('data-label');
+  }
+
+  /* ---------- Sucesso ---------- */
+  function showSuccess(title, text, user) {
+    $('.auth-head').hidden = true;
+    $('.auth-tabs').hidden = true;
+    $('#planNote').hidden = true;
+    $('#registerForm').hidden = true;
+    $('#loginForm').hidden = true;
+    $('#successTitle').textContent = title;
+    $('#successText').textContent = text;
+
+    var planKey = IPTV.store.get(C.storage.plan, null);
+    var cont = $('#continueBtn');
+    if (planKey && C.plans[planKey]) {
+      cont.href = '#pagar';
+      cont.textContent = 'Continuar: pagar plano ' + C.plans[planKey].name;
+      cont.hidden = false;
+    } else {
+      cont.hidden = true;
+    }
+    $('#authSuccess').hidden = false;
+    var target = cont.hidden ? $('#authSuccess .btn-ghost') : cont;
+    setTimeout(function () { target.focus(); }, 60);
+  }
+
+  /* ---------- Formulários ---------- */
+  function initForms() {
+    var reg = $('#registerForm');
+    var log = $('#loginForm');
+    var regBtn = $('#registerBtn');
+    var logBtn = $('#loginBtn');
+    regBtn.setAttribute('data-label', regBtn.textContent);
+    logBtn.setAttribute('data-label', logBtn.textContent);
+
+    var f = {
+      name: $('#regName'), email: $('#regEmail'), phone: $('#regPhone'),
+      pass: $('#regPass'), pass2: $('#regPass2'),
+      lemail: $('#logEmail'), lpass: $('#logPass')
+    };
+
+    f.phone.addEventListener('input', function () { f.phone.value = maskPhone(f.phone.value); });
+
+    // Valida ao sair do campo e limpa o erro ao digitar
+    var rules = [
+      [f.name, function () { return Validate.name(f.name.value); }],
+      [f.email, function () { return Validate.email(f.email.value); }],
+      [f.phone, function () { return Validate.phone(f.phone.value); }],
+      [f.pass, function () { return Validate.password(f.pass.value); }],
+      [f.pass2, function () { return Validate.confirm(f.pass2.value, f.pass.value); }],
+      [f.lemail, function () { return Validate.email(f.lemail.value); }],
+      [f.lpass, function () { return Validate.required(f.lpass.value); }]
+    ];
+    rules.forEach(function (r) {
+      r[0].addEventListener('blur', function () { if (r[0].value) setError(r[0], r[1]()); });
+      r[0].addEventListener('input', function () { if (r[0].hasAttribute('aria-invalid')) setError(r[0], ''); });
+    });
+
+    function runRules(list) {
+      var firstBad = null;
+      list.forEach(function (r) {
+        var ok = setError(r[0], r[1]());
+        if (!ok && !firstBad) firstBad = r[0];
+      });
+      if (firstBad) firstBad.focus();
+      return !firstBad;
+    }
+
+    reg.addEventListener('submit', function (e) {
+      e.preventDefault();
+      $('#registerError').textContent = '';
+      if (!runRules(rules.slice(0, 5))) return;
+
+      setBusy(regBtn, true, 'Criando conta...');
+      Service.register({
+        name: f.name.value, email: f.email.value, phone: f.phone.value,
+        password: f.pass.value, plan: IPTV.store.get(C.storage.plan, null)
+      }).then(function (user) {
+        Session.set(user);
+        renderSession();
+        reg.reset();
+        showSuccess('Conta criada!', 'Bem-vindo, ' + user.name.split(' ')[0] + '. Sua conta está pronta.', user);
+      }).catch(function (err) {
+        $('#registerError').textContent = err.message || 'Não foi possível criar a conta. Tente novamente.';
+      }).then(function () { setBusy(regBtn, false); });
+    });
+
+    log.addEventListener('submit', function (e) {
+      e.preventDefault();
+      $('#loginError').textContent = '';
+      if (!runRules(rules.slice(5))) return;
+
+      setBusy(logBtn, true, 'Entrando...');
+      Service.login({ email: f.lemail.value, password: f.lpass.value })
+        .then(function (user) {
+          Session.set(user);
+          renderSession();
+          log.reset();
+          if (IPTV.store.get(C.storage.plan, null)) {
+            showSuccess('Login feito!', 'Olá, ' + user.name.split(' ')[0] + '. Falta só concluir a assinatura.', user);
+          } else {
+            closeModal();
+            IPTV.toast('Bem-vindo de volta, ' + user.name.split(' ')[0] + '!');
+          }
+        })
+        .catch(function (err) {
+          $('#loginError').textContent = err.message || 'Não foi possível entrar. Tente novamente.';
+        })
+        .then(function () { setBusy(logBtn, false); });
+    });
+  }
+
+  /* ---------- Eventos globais ---------- */
+  function initEvents() {
+    document.addEventListener('click', function (e) {
+      var openBtn = e.target.closest('[data-open-auth]');
+      if (openBtn) {
+        e.preventDefault();
+        openModal(openBtn.getAttribute('data-open-auth'), openBtn);
+        return;
+      }
+      if (e.target.closest('[data-close-auth]')) { closeModal(); return; }
+
+      if (e.target.closest('#continueBtn')) {
+        e.preventDefault();
+        var pk = IPTV.store.get(C.storage.plan, null);
+        closeModal();
+        if (pk && C.plans[pk]) openPaymentModal(pk);
+        return;
+      }
+
+      var tab = e.target.closest('[data-auth-tab]');
+      if (tab) { setMode(tab.getAttribute('data-auth-tab')); return; }
+
+      var pass = e.target.closest('[data-toggle-pass]');
+      if (pass) {
+        var input = $('#' + pass.getAttribute('data-toggle-pass'));
+        var show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        pass.textContent = show ? 'Ocultar' : 'Mostrar';
+        pass.setAttribute('aria-label', show ? 'Ocultar senha' : 'Mostrar senha');
+      }
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (modal.hidden) return;
+      if (e.key === 'Escape') { closeModal(); return; }
+      if (e.key !== 'Tab') return;
+      var items = focusables();
+      if (!items.length) return;
+      var first = items[0], last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    });
+
+    $('#logoutBtn').addEventListener('click', function () {
+      Session.clear();
+      if (IPTV.sb) IPTV.sb.auth.signOut();
+      renderSession();
+      IPTV.toast('Você saiu da sua conta.');
+    });
+  }
+
+  /* ---------- Afiliados: conta 1 clique por visita (sessão) no painel do afiliado ---------- */
+  function countClick(ref) {
+    try {
+      if (!IPTV.sb) return;
+      var flag = 'iptv.clicked.' + ref.toLowerCase();
+      if (sessionStorage.getItem(flag)) return;
+      sessionStorage.setItem(flag, '1');
+      IPTV.sb.rpc('track_click', { p_code: ref }).then(function () {}, function () {});
+    } catch (e) { /* ignora */ }
+  }
+
+  /* ---------- Afiliados: captura ?ref=CODIGO ---------- */
+  function captureReferral() {
+    try {
+      var ref = new URLSearchParams(window.location.search).get('ref');
+      if (ref && /^[A-Za-z0-9_-]{3,32}$/.test(ref)) {
+        IPTV.store.set(C.storage.ref, ref);
+        countClick(ref);
+      }
+    } catch (e) { /* ignora */ }
+  }
+
+  /* ---------- Checkout PIX MisticPay ---------- */
+  // O preço e a ativação do plano são decididos no servidor (Edge Functions). Aqui só mostramos a tela.
+  var selectedPaymentPlan = null;
+  var payPoll = null;
+
+  function planAmount(key) {
+    var p = IPTV.settings && IPTV.settings.prices ? Number(IPTV.settings.prices[key]) : 0;
+    return p > 0 ? p : Number(C.plans[key].amount);
+  }
+
+  function stopPolling() { if (payPoll) { clearInterval(payPoll); payPoll = null; } }
+
+  function openPaymentModal(planKey) {
+    var plan = C.plans[planKey];
+    if (!plan) return;
+    selectedPaymentPlan = planKey;
+    stopPolling();
+    $('#paymentPlanName').textContent = plan.name;
+    $('#paymentPlanPrice').textContent = planAmount(planKey).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    $('#paymentForm').hidden = false;
+    $('#pixResult').hidden = true;
+    $('#pixPending').hidden = false;
+    $('#pixPaid').hidden = true;
+    $('#paymentError').textContent = '';
+    $('#pixError').textContent = '';
+    $('#paymentForm').reset();
+    var u = Session.get();
+    if (u && u.name) $('#payName').value = u.name;
+    $('#paymentModal').hidden = false;
+    document.body.classList.add('modal-open');
+    setTimeout(function () { $('#payName').focus(); }, 60);
+  }
+
+  function validCpf(value) {
+    var cpf = String(value || '').replace(/\D/g, '');
+    if (cpf.length !== 11 || /^(\d)\1{10}$/.test(cpf)) return false;
+    var sum = 0;
+    for (var i = 0; i < 9; i++) sum += Number(cpf.charAt(i)) * (10 - i);
+    var d1 = (sum * 10) % 11; if (d1 === 10) d1 = 0;
+    if (d1 !== Number(cpf.charAt(9))) return false;
+    sum = 0;
+    for (var j = 0; j < 10; j++) sum += Number(cpf.charAt(j)) * (11 - j);
+    var d2 = (sum * 10) % 11; if (d2 === 10) d2 = 0;
+    return d2 === Number(cpf.charAt(10));
+  }
+
+  function closePaymentModal() {
+    stopPolling();
+    $('#paymentModal').hidden = true;
+    document.body.classList.remove('modal-open');
+  }
+
+  function pixImageSource(data) {
+    if (data.qrCodeBase64) {
+      var raw = String(data.qrCodeBase64);
+      return raw.indexOf('data:image') === 0 ? raw : 'data:image/png;base64,' + raw;
+    }
+    return data.qrcodeUrl || data.qrCodeUrl || '';
+  }
+
+  // Chama uma Edge Function mandando o login do cliente (Authorization) e a chave pública (apikey)
+  function callFunction(url, payload) {
+    if (!IPTV.sb) return Promise.reject(new Error('Sem conexão com o servidor. Recarregue a página.'));
+    return IPTV.sb.auth.getSession().then(function (r) {
+      var sess = r && r.data && r.data.session;
+      if (!sess) { var err = new Error('Sua sessão expirou. Entre novamente para continuar.'); err.code = 'AUTH_REQUIRED'; throw err; }
+      return fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'apikey': IPTV.config.supabase.anonKey,
+          'Authorization': 'Bearer ' + sess.access_token
+        },
+        body: JSON.stringify(payload)
+      });
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (data) {
+        if (!res.ok) {
+          var e = new Error(data.error || 'Não foi possível concluir. Tente novamente.');
+          e.code = data.code;
+          throw e;
+        }
+        return data;
+      });
+    });
+  }
+
+  function showPaid() {
+    $('#pixPending').hidden = true;
+    $('#pixPaid').hidden = false;
+    $('#pixWaLink').href = IPTV.waLink('suporte');
+    IPTV.toast('Pagamento confirmado!');
+  }
+
+  // Pergunta ao servidor a cada 5 s se o Pix já foi pago (até 30 min)
+  function startPolling(paymentId) {
+    stopPolling();
+    var started = Date.now(), busy = false;
+    payPoll = setInterval(function () {
+      if (busy) return;
+      if (Date.now() - started > 30 * 60 * 1000) { stopPolling(); return; }
+      busy = true;
+      callFunction(C.misticStatusUrl, { paymentId: paymentId }).then(function (res) {
+        if (res.status === 'pago') { stopPolling(); showPaid(); }
+        else if (res.status === 'falha') { stopPolling(); $('#pixError').textContent = 'O pagamento não foi concluído. Feche e gere um novo PIX.'; }
+      }).catch(function () { /* tenta de novo no próximo ciclo */ }).then(function () { busy = false; });
+    }, 5000);
+  }
+
+  function initMisticCheckout() {
+    var cpfInput = $('#payCpf');
+    cpfInput.addEventListener('input', function () {
+      var d = cpfInput.value.replace(/\D/g, '').slice(0, 11);
+      cpfInput.value = d.replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+    });
+
+    document.addEventListener('click', function (e) {
+      if (e.target.closest('[data-close-payment]')) closePaymentModal();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !$('#paymentModal').hidden) closePaymentModal();
+    });
+
+    $('#copyPixBtn').addEventListener('click', function () {
+      var value = $('#pixCopyPaste').value;
+      if (!value) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(value).then(function () { IPTV.toast('Código PIX copiado!'); }).catch(function () { $('#pixCopyPaste').select(); document.execCommand('copy'); IPTV.toast('Código PIX copiado!'); });
+      } else {
+        $('#pixCopyPaste').select(); document.execCommand('copy'); IPTV.toast('Código PIX copiado!');
+      }
+    });
+
+    $('#paymentForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var name = $('#payName').value.trim();
+      var cpf = $('#payCpf').value.replace(/\D/g, '');
+      var error = '';
+      if (name.length < 3 || name.split(/\s+/).length < 2) error = 'Informe seu nome completo.';
+      else if (!validCpf(cpf)) error = 'Informe um CPF válido.';
+      else if (!selectedPaymentPlan || !C.plans[selectedPaymentPlan]) error = 'Selecione um plano válido.';
+      if (error) { $('#paymentError').textContent = error; return; }
+
+      var btn = $('#paymentSubmit');
+      if (btn.disabled) return;
+      btn.disabled = true;
+      btn.textContent = 'Gerando PIX...';
+      $('#paymentError').textContent = '';
+      callFunction(C.misticFunctionUrl, { name: name, cpf: cpf, plan: selectedPaymentPlan }).then(function (data) {
+        var copy = data.copyPaste || '';
+        var img = pixImageSource(data);
+        if (!copy && !img) throw new Error('Não foi possível gerar o PIX. Tente novamente.');
+        $('#paymentForm').hidden = true;
+        $('#pixResult').hidden = false;
+        $('#pixCopyPaste').value = copy;
+        var qr = $('#pixQrImage');
+        if (img) { qr.src = img; qr.style.display = 'block'; } else { qr.style.display = 'none'; }
+        var valor = Number(data.amount || planAmount(selectedPaymentPlan)).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        $('#pixStatusText').textContent = 'Plano ' + C.plans[selectedPaymentPlan].name + ' · ' + valor + '. Pague pelo aplicativo do seu banco.';
+        startPolling(data.paymentId);
+      }).catch(function (err) {
+        if (err && err.code === 'AUTH_REQUIRED') {
+          closePaymentModal();
+          openModal('login');
+          IPTV.toast('Entre na sua conta para continuar.');
+          return;
+        }
+        if (window.console) console.error('Checkout:', err && err.code, err);
+        $('#paymentError').textContent = (err && err.message) || 'Não foi possível gerar o PIX. Tente novamente.';
+      }).then(function () {
+        btn.disabled = false;
+        btn.textContent = 'Gerar pagamento PIX';
+      });
+    });
+  }
+
+  /* ---------- API pública ---------- */
+  IPTV.auth = {
+    init: function () {
+      modal = $('#authModal');
+      card = $('.modal-card', modal);
+      captureReferral();
+      initForms();
+      initEvents();
+      initMisticCheckout();
+      renderSession();
+      restoreSession();
+    },
+    // Chamado pelos botões "Assinar Agora"
+    // Chamado pelos botões "Assinar Agora": precisa estar logado para o plano ser ativado na conta certa
+    subscribe: function (planKey, from) {
+      if (!C.plans[planKey]) return;
+      IPTV.store.set(C.storage.plan, planKey);
+      if (!IPTV.sb) { IPTV.toast('Sem conexão com o servidor. Recarregue a página.'); return; }
+      IPTV.sb.auth.getSession().then(function (r) {
+        if (r && r.data && r.data.session) openPaymentModal(planKey);
+        else openModal('register', from);
+      });
+    },
+    currentUser: Session.get
+  };
+})();
+
+</script>
+  <script>
+/* =====================================================
+   main.js — ponto de entrada
+   Liga os módulos (config, ui, auth) e os botões de plano.
+   ===================================================== */
+(function () {
+  'use strict';
+
+  function boot() {
+    var IPTV = window.IPTV;
+
+    IPTV.ui.init();
+    IPTV.auth.init();
+    IPTV.loadSettings();
+
+    // Botões "Assinar Agora"
+    document.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-subscribe]');
+      if (!btn) return;
+      e.preventDefault();
+      IPTV.auth.subscribe(btn.getAttribute('data-subscribe'), btn);
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+})();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+# Coloque este trecho no supabase/config.toml do projeto (ou publique com --no-verify-jwt).
+# As funções validam o login do cliente por conta própria; o webhook da MisticPay não manda JWT.
+[functions.mistic-checkout]
+verify_jwt = false
+
+[functions.mistic-status]
+verify_jwt = false
+
+[functions.mistic-webhook]
+verify_jwt = false
